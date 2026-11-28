@@ -361,6 +361,7 @@ func TestVisual(t *testing.T) {
 		save("ujian-ruang", ab, "/ujian/ruang")
 		save("ujian-bantuan", ab, "/ujian/bantuan")
 		save("ujian-hasil", ab, "/ujian/paket/"+practice+"/hasil")
+		save("ujian-coba", ab, "/ujian/paket/"+practice+"/coba")
 		save("ujian-hasil-butir", ab, "/ujian/paket/"+practice+"/hasil/butir")
 		save("ujian-stimulus", ab, "/ujian/stimulus/"+vstim)
 		save("ujian-pengaturan", ab, "/ujian/pengaturan")

@@ -3198,8 +3198,11 @@
   .take-legend .take-cell { @apply h-6 w-6 min-w-6; }
 
   .take-foot { @apply flex flex-none items-center gap-2 border-t border-slate-200 bg-white px-3 py-2; padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
-  .take-foot .btn { @apply min-h-12; }
-  .take-nav { @apply flex-1; }
+  /* Mode coba sebagai siswa (T170). */
+  .take-trial { @apply border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900; }
+  /* Tombol bilah bawah boleh menyusut agar muat di HP 360 px (T170). */
+  .take-foot .btn { @apply min-h-12 min-w-0 px-3; }
+  .take-nav { @apply min-w-0 flex-1; }
   .take-nav span { @apply hidden sm:inline; }
   .take-flag { @apply flex-1 border-2 border-amber-400 bg-amber-50 font-semibold text-amber-900; }
   .take-flag[aria-pressed="true"] { @apply bg-amber-400 text-amber-950; }

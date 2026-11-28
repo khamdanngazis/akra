@@ -1,0 +1,31 @@
+{{define "title"}}Hasil coba · {{.Exam.Name}}{{end}}
+{{define "header"}}{{template "app_header" .User}}{{end}}
+{{define "content"}}
+{{template "back_nav" crumbs "Ujian" "/ujian" "Daftar ujian" "/ujian/paket/" .Exam.Name (printf "/ujian/paket/%s" .Exam.ID) "Coba sebagai siswa" ""}}
+{{template "page_header" dict "Title" "Hasil coba sebagai siswa" "Lead" (printf "%s · paket %s. Hasil ini hanya untuk Anda dan tidak disimpan: tidak masuk hasil, analisis, maupun rapor." .Exam.Name .Variant) "Primary" (action "Coba lagi" (printf "/ujian/paket/%s/coba?paket=%s" .Exam.ID .Variant)) "Secondary" (actions (action "Kembali ke ujian" (printf "/ujian/paket/%s" .Exam.ID)))}}
+
+<section class="card stack">
+<div class="stat-grid">
+<div><span class="stat-value">{{.Score}}</span><span class="stat-label">nilai{{if .Essays}} sementara{{end}}</span></div>
+<div><span class="stat-value">{{.Answered}}/{{.Total}}</span><span class="stat-label">soal dijawab</span></div>
+{{if .Essays}}<div><span class="stat-value">{{.Essays}}</span><span class="stat-label">esai belum dinilai</span></div>{{end}}
+</div>
+{{if .Essays}}<p class="hint mb-0">Esai dinilai guru saat koreksi, jadi belum dihitung di nilai sementara.</p>{{end}}
+</section>
+
+<section class="card card-flush mt-4">
+<div class="table-wrap">
+<table>
+<thead><tr><th class="w-12">No</th><th>Soal</th><th class="text-right">Poin</th><th class="max-sm:hidden">Kunci</th></tr></thead>
+<tbody>
+{{range .Rows}}<tr>
+<td class="tabular-nums">{{.Number}}</td>
+<td><span class="block" dir="auto">{{.Excerpt}}</span><span class="block text-sm text-slate-500">{{.Kind.Label}}{{if not .Answered}} · <span class="badge">tidak dijawab</span>{{end}}</span></td>
+<td class="text-right nowrap tabular-nums">{{if .Essay}}<span class="badge badge-info">dinilai guru</span>{{else}}<strong{{if .Full}} class="text-emerald-700"{{end}}>{{.Earned}}</strong> / {{.Points}}{{end}}</td>
+<td class="max-sm:hidden text-sm text-slate-600">{{range .Key}}<span class="block">{{.}}</span>{{end}}</td>
+</tr>
+{{end}}</tbody>
+</table>
+</div>
+</section>
+{{end}}

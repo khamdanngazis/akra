@@ -23,4 +23,4 @@ P0 dan P1 diselesaikan sebelum gelombang rollout berikutnya.
 
 | Task | Prioritas | Sumber | Ringkasan | Status |
 |---|---|---|---|---|
-| – | – | – | Belum ada (pilot belum dimulai) | – |
+| [T170](T170-coba-sebagai-siswa.md) | P2 | Pemilik produk, demo staging (2026-11-29) | Coba sebagai siswa: mengerjakan ujian sendiri seperti siswa tanpa tercatat di hasil | selesai |

@@ -24,6 +24,9 @@ func (h *Handler) examDocsRoutes(readers, writers chi.Router) {
 	writers.Post("/paket/{id}/kartu", h.examCards)
 	writers.Get("/paket/{id}/naskah", h.examPaper)
 	writers.Get("/paket/{id}/kunci", h.examKey)
+	// Coba sebagai siswa (T170): mode coba, tidak menyimpan apa pun.
+	writers.Get("/paket/{id}/coba", h.trialPage)
+	writers.Post("/paket/{id}/coba", h.trialSubmit)
 }
 
 // WithBaseURL mengatur URL publik untuk QR kartu peserta.

@@ -221,6 +221,10 @@ type takeView struct {
 	Attempt     Attempt
 	Delivery    Delivery
 	State       takeState
+	// Trial: ID ujian bila halaman dibuka pengelola dalam mode coba (T170);
+	// TrialVariant: label paket yang dicoba.
+	Trial        string
+	TrialVariant string
 }
 
 func (h *ParticipantHandler) take(w http.ResponseWriter, r *http.Request) {
