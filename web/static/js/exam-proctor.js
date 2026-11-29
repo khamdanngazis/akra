@@ -98,7 +98,7 @@
       // Hasil cari di kelompok yang dilipat ikut terlihat.
       f.open = filter === key || !!unfolded[key] || (ts.length > 0 && !!f.querySelector("[data-row]:not([hidden])"));
     });
-    live.querySelectorAll("[data-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filter") === filter ? "true" : "false"); });
+    root.querySelectorAll("[data-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filter") === filter ? "true" : "false"); });
     var empty = live.querySelector("[data-empty]");
     if (empty) empty.hidden = shown > 0 || live.querySelectorAll("[data-row]").length === 0;
   }
@@ -116,7 +116,14 @@
     var q = new URLSearchParams(window.location.search).get("cari");
     if (q) { searchInput.value = q; applyFilter(); }
   }
-  live.addEventListener("click", function (e) {
+  // Jumlah per status ada di panel kiri (T175), di luar bagian yang
+  // diperbarui: angkanya disalin dari template di data terbaru.
+  var countsBox = root.querySelector("[data-counts]");
+  function copyCounts() {
+    var src = live.querySelector("template[data-counts-src]");
+    if (countsBox && src) countsBox.innerHTML = src.innerHTML;
+  }
+  root.addEventListener("click", function (e) {
     var b = e.target.closest("[data-filter]");
     if (b) { filter = b.getAttribute("data-filter"); applyFilter(); return; }
     var row = e.target.closest("[data-open]");
@@ -199,6 +206,7 @@
       .then(function (html) {
         var scrollY = window.scrollY;
         live.innerHTML = html;
+        copyCounts();
         applyFilter();
         markEvents(false);
         syncServer();

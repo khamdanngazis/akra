@@ -28,3 +28,4 @@ P0 dan P1 diselesaikan sebelum gelombang rollout berikutnya.
 | [T172](T172-cari-peserta-pengawas.md) | P1 | Pemilik produk, demo staging (2026-11-29) | Cari peserta (nama, NIS, nomor) di layar pengawas dan pusat kendali | selesai |
 | [T173](T173-kartu-hilang.md) | P1 | Pemilik produk, demo staging (2026-11-29) | Kartu hilang/tertinggal: tombol yang mudah ditemukan, kode baru per siswa, cetak kartu satu siswa | selesai |
 | [T174](T174-keluar-halaman-langsung-terlihat.md) | P1 | Pemilik produk, demo staging (2026-11-29) | Siswa keluar halaman langsung terlihat pengawas (lapor saat mulai keluar, pembaruan 5 detik) | selesai (uji beban dan cek HP menyusul) |
+| [T175](T175-pengawas-dua-kolom.md) | P1 | Pemilik produk, tinjauan T173 (2026-11-29) | Layar pengawas dua kolom (aksi kiri, daftar kanan) di tablet/laptop dan tombol Cetak kartu per baris | selesai |

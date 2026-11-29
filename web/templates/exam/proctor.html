@@ -11,29 +11,9 @@
 <div class="proctor-bar-status" data-bar-status aria-hidden="true"></div>
 </div>
 <div class="proctor-bar-actions">
-{{if and .CanWrite (not .Ended)}}<details class="menu-details proctor-menu">
+{{if and .CanWrite (not .Ended)}}<details class="menu-details proctor-menu proctor-bar-menu">
 <summary class="btn btn-primary" data-tour-step="4" data-tour-title="Aksi sesi" data-tour-text="Jeda, tambah waktu, token, atau tutup sesi untuk semua peserta sekaligus, dan catat kejadian untuk berita acara. Selalu di bilah atas, tidak perlu menggulir.">Aksi sesi</summary>
-<div class="menu-panel proctor-menu-panel stack">
-<div class="proctor-actions">
-{{if .S.PausedAt}}
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi">{{ csrfField }}<input type="hidden" name="aksi" value="lanjut"><button type="submit" class="btn btn-primary w-full">Lanjutkan semua</button></form>
-{{else}}
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" data-confirm="Jeda semua peserta? Layar mereka terkunci dan waktu berhenti sampai dilanjutkan.">{{ csrfField }}<input type="hidden" name="aksi" value="jeda"><button type="submit" class="btn btn-ghost w-full">Jeda semua</button></form>
-{{end}}
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" class="proctor-inline">{{ csrfField }}<input type="hidden" name="aksi" value="waktu">
-<label class="sr-only" for="all-mins">Menit</label>
-<select id="all-mins" name="menit"><option value="5">+5 menit</option><option value="10" selected>+10 menit</option><option value="15">+15 menit</option><option value="30">+30 menit</option></select>
-<button type="submit" class="btn btn-ghost">Tambah waktu semua</button></form>
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi">{{ csrfField }}
-{{if .S.TokenReq}}<input type="hidden" name="aksi" value="token_off"><button type="submit" class="btn btn-ghost w-full">Lepas token</button>
-{{else}}<input type="hidden" name="aksi" value="token_on"><button type="submit" class="btn btn-ghost w-full">Wajibkan token</button>{{end}}</form>
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" data-confirm="Tutup sesi? Peserta yang masih mengerjakan langsung dikumpulkan dan tidak ada yang bisa mulai lagi.">{{ csrfField }}<input type="hidden" name="aksi" value="tutup"><button type="submit" class="btn btn-danger w-full">Tutup sesi</button></form>
-</div>
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" class="stack">{{ csrfField }}<input type="hidden" name="aksi" value="catat">
-<label for="session-note">Catatan kejadian sesi (masuk berita acara)</label>
-<textarea id="session-note" name="catatan" rows="2" maxlength="500" placeholder="Mis. listrik padam 10.15–10.25, semua peserta dijeda."></textarea>
-<button type="submit" class="btn btn-ghost">Simpan catatan</button></form>
-</div>
+<div class="menu-panel proctor-menu-panel stack">{{template "proctor_session_actions" dict "S" .S "P" "bar"}}</div>
 </details>{{end}}
 <details class="menu-details">
 <summary class="btn btn-ghost" data-tour-step="5" data-tour-title="Butuh bantuan?" data-tour-text="Langkah pemecahan masalah umum (peserta tidak bisa masuk, HP mati, offline, layar terkunci), panduan pengawas, dan tur singkat.">Bantuan</summary>
@@ -87,29 +67,24 @@
 <a class="btn btn-ghost" href="/ujian/sesi/{{.S.ID}}/berita-acara.pdf">Unduh PDF</a>
 </section>
 {{end}}
-<div class="proctor-find">
+<div class="proctor-layout">
+<aside class="proctor-side" aria-label="Cari, saring, dan aksi sesi">
 <div class="proctor-search" role="search">
-<label class="visually-hidden" for="proctor-q">Cari peserta</label>
+<label class="proctor-side-label" for="proctor-q">Cari peserta</label>
 <input id="proctor-q" type="search" data-search-input placeholder="Cari nama, NIS, kursi" autocomplete="off" enterkeyhint="search">
 <p class="hint mb-0" data-search-hint hidden>Tekan Enter untuk membuka aksi peserta ini.</p>
 </div>
-{{if and .CanWrite (not .Ended)}}<details class="menu-details proctor-lost" data-tour-step="6" data-tour-title="Kartu hilang" data-tour-text="Kartu siswa hilang atau tertinggal? Pilih siswanya, lalu cetak kartu pengganti atau diktekan kode baru. Siswa lain tidak terpengaruh.">
-<summary class="btn btn-ghost">Kartu hilang?</summary>
-<div class="menu-panel proctor-lost-panel stack">
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/kartu" class="stack" data-confirm="Kode lama siswa ini tidak berlaku lagi. Siswa lain tidak terpengaruh. Lanjutkan?">{{ csrfField }}
-<div class="field"><label for="lost-who">Siswa yang kartunya hilang atau tertinggal</label>
-<select id="lost-who" name="peserta" required><option value="">Pilih siswa…</option>
-{{range .Live.Rows}}<option value="{{.ParticipantID}}">{{.Name}}{{with .Number}} · {{.}}{{end}}</option>{{end}}</select></div>
-<input type="hidden" name="alasan" value="kartu hilang atau tertinggal">
-<button type="submit" name="aksi" value="kartu" class="btn btn-primary">Cetak kartu pengganti</button>
-<button type="submit" name="aksi" value="reset" class="btn btn-ghost">Kode baru saja (diktekan)</button>
-<p class="hint mb-0">Kartu pengganti berisi kode baru dan QR untuk semua sesi siswa ini yang belum selesai. Kartu lamanya tidak berlaku lagi; kartu siswa lain tetap berlaku.</p>
-</form>
-</div>
-</details>{{end}}
-</div>
+<div data-counts>{{template "proctor_counts" .Live}}</div>
+{{if and .CanWrite (not .Ended)}}<section class="proctor-side-actions" aria-labelledby="side-actions-title" data-tour-step="4" data-tour-title="Aksi sesi" data-tour-text="Jeda, tambah waktu, token, atau tutup sesi untuk semua peserta sekaligus, dan catat kejadian untuk berita acara. Panel kiri ini tetap di tempat saat daftar digulir.">
+<h2 class="proctor-side-label" id="side-actions-title">Aksi sesi</h2>
+{{template "proctor_session_actions" dict "S" .S "P" "side"}}
+</section>{{end}}
+</aside>
+<div class="proctor-main">
 <div data-live>{{template "proctor_live" .}}</div>
 <p class="hint text-right mt-2" aria-live="off"><span data-updated>Diperbarui baru saja</span></p>
+</div>
+</div>
 
 
 
@@ -123,7 +98,6 @@
 <div class="proctor-sheet-actions">
 {{template "proctor_act" (dict "Aksi" "pindah" "Label" "Izinkan pindah perangkat" "Show" "notdone")}}
 {{template "proctor_act" (dict "Aksi" "buka" "Label" "Buka kunci" "Show" "locked")}}
-<form method="post" data-act data-show="notdone" data-confirm="Kode lama siswa ini tidak berlaku lagi. Siswa lain tidak terpengaruh. Lanjutkan?">{{ csrfField }}<input type="hidden" name="aksi" value="kartu"><input type="hidden" name="alasan" data-reason><button type="submit" class="btn btn-ghost w-full">Kartu hilang: cetak kartu pengganti</button></form>
 {{template "proctor_act" (dict "Aksi" "reset" "Label" "Kode baru saja (diktekan)" "Show" "notdone")}}
 {{template "proctor_act" (dict "Aksi" "jeda" "Label" "Jeda" "Show" "running-unpaused")}}
 {{template "proctor_act" (dict "Aksi" "lanjut" "Label" "Lanjutkan" "Show" "paused")}}
@@ -155,22 +129,15 @@
 {{with $l.Remaining}}<span class="text-sm">Sesi berakhir dalam <strong>{{.}}</strong></span>{{end}}
 {{if $l.Paused}}<span class="badge badge-warning">Sesi dijeda</span>{{end}}
 </div>
-<div class="proctor-counts" role="group" aria-label="Saring peserta" data-tour-step="1" data-tour-title="Ringkasan status" data-tour-text="Ketuk angka untuk menyaring peserta. Offline dan Perlu perhatian menunjukkan siapa yang perlu didatangi.">
-<button type="button" class="proctor-count" data-filter="" aria-pressed="true"><strong>{{$l.Total}}</strong><span>Semua</span></button>
-<button type="button" class="proctor-count" data-filter="belum" aria-pressed="false"><strong>{{index $l.Counts "belum"}}</strong><span>Belum mulai</span></button>
-<button type="button" class="proctor-count" data-filter="mengerjakan" aria-pressed="false"><strong>{{index $l.Counts "mengerjakan"}}</strong><span>Mengerjakan</span></button>
-<button type="button" class="proctor-count is-warn" data-filter="offline" aria-pressed="false"><strong>{{index $l.Counts "offline"}}</strong><span>Offline</span></button>
-<button type="button" class="proctor-count is-alert" data-filter="perhatian" aria-pressed="false"><strong>{{index $l.Counts "perhatian"}}</strong><span>Perlu perhatian</span></button>
-<button type="button" class="proctor-count" data-filter="selesai" aria-pressed="false"><strong>{{index $l.Counts "selesai"}}</strong><span>Selesai</span></button>
+<template data-counts-src>{{template "proctor_counts" $l}}</template>
 </div>
-</div>
-<div class="proctor-groups" data-list data-tour-step="2" data-tour-title="Arti warna" data-tour-text="Peserta dikelompokkan: Perlu perhatian di paling atas (keluar halaman, terkunci, offline, minta pindah perangkat), lalu mengerjakan, belum mulai, dan selesai (dilipat). Ketuk nama untuk izinkan pindah perangkat, buka kunci, kartu hilang (kode baru), atau tambah waktu.">
+<div class="proctor-groups" data-list data-tour-step="2" data-tour-title="Arti warna" data-tour-text="Peserta dikelompokkan: Perlu perhatian di paling atas (keluar halaman, terkunci, offline, minta pindah perangkat), lalu mengerjakan, belum mulai, dan selesai (dilipat). Ketuk nama untuk izinkan pindah perangkat, buka kunci, kode baru, atau tambah waktu. Kartu hilang atau tertinggal: tombol Cetak kartu di baris siswa.">
 {{range $l.Groups}}
 <section class="proctor-group{{if eq .Key "perhatian"}} is-alert{{end}}" data-group="{{.Key}}">
 {{if .Folded}}<details class="proctor-fold" data-fold="{{.Key}}"><summary class="proctor-group-title">{{.Title}} <span class="proctor-group-n">{{len .Rows}}</span></summary>
 {{else}}<h2 class="proctor-group-title">{{.Title}} <span class="proctor-group-n">{{len .Rows}}</span></h2>
 {{end}}<ul class="proctor-list">
-{{range .Rows}}{{template "proctor_row" dict "R" . "CanWrite" $l.CanWrite}}{{end}}
+{{range .Rows}}{{template "proctor_row" dict "R" . "CanWrite" $l.CanWrite "Print" (and $l.CanWrite (ne $l.Phase "selesai")) "SID" $.S.ID}}{{end}}
 </ul>
 {{if .Folded}}</details>{{end}}
 </section>
@@ -180,8 +147,8 @@
 <span hidden data-updated-at="{{$l.UpdatedAt}}"></span>
 {{end}}
 
-{{/* proctor_row: satu peserta di layar pengawas. Argumen: dict R (proctorRow), CanWrite. */}}
-{{define "proctor_row"}}{{$can := .CanWrite}}{{with .R}}
+{{/* proctor_row: satu peserta di layar pengawas. Argumen: dict R (proctorRow), CanWrite, Print (tombol Cetak kartu), SID. */}}
+{{define "proctor_row"}}{{$can := .CanWrite}}{{$print := .Print}}{{$sid := .SID}}{{with .R}}
 <li class="proctor-row{{if .NeedsAttention}} is-alert{{end}}" data-row data-search="{{.Name}} {{.Number}}{{if .Seat}} kursi {{.Seat}}{{end}}" data-filters="{{.Filters}}" data-pid="{{.ParticipantID}}" data-event="{{.LastEvent}}" data-away="{{.AwayMillis}}">
 <button type="button" class="proctor-row-btn"{{if $can}} data-open{{else}} disabled{{end}} data-name="{{.Name}}" data-state="{{.State}}"
  data-locked="{{.Locked}}" data-paused="{{.Paused}}" data-status="{{if .NeedsAttention}}{{range $i, $a := .Attention}}{{if $i}} · {{end}}{{$a}}{{end}}{{else if eq .State "belum"}}Belum mulai{{else if eq .State "mengerjakan"}}Mengerjakan{{if .Paused}} (dijeda){{end}}{{else if eq .State "offline"}}Offline{{else}}Selesai{{end}}">
@@ -193,5 +160,41 @@
 <span class="proctor-state is-{{.State}}" aria-hidden="true"></span>
 <span class="proctor-new badge badge-warning" hidden>Baru</span>
 </button>
+{{if $print}}<form method="post" action="/ujian/sesi/{{$sid}}/awasi/peserta/{{.ParticipantID}}" class="proctor-print" data-confirm="Cetak kartu pengganti untuk {{.Name}}? Kode lama siswa ini tidak berlaku lagi. Siswa lain tidak terpengaruh.">{{ csrfField }}<input type="hidden" name="aksi" value="kartu">
+<button type="submit" class="btn btn-ghost btn-sm" aria-label="Cetak kartu {{.Name}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg><span>Cetak kartu</span></button></form>{{end}}
 </li>
+{{end}}{{end}}
+
+
+{{/* proctor_counts: jumlah per status yang bisa diketuk untuk menyaring. Argumen: proctorLive. */}}
+{{define "proctor_counts"}}<div class="proctor-counts" role="group" aria-label="Saring peserta" data-tour-step="1" data-tour-title="Ringkasan status" data-tour-text="Ketuk angka untuk menyaring peserta. Offline dan Perlu perhatian menunjukkan siapa yang perlu didatangi.">
+<button type="button" class="proctor-count" data-filter="" aria-pressed="true"><strong>{{.Total}}</strong><span>Semua</span></button>
+<button type="button" class="proctor-count" data-filter="belum" aria-pressed="false"><strong>{{index .Counts "belum"}}</strong><span>Belum mulai</span></button>
+<button type="button" class="proctor-count" data-filter="mengerjakan" aria-pressed="false"><strong>{{index .Counts "mengerjakan"}}</strong><span>Mengerjakan</span></button>
+<button type="button" class="proctor-count is-warn" data-filter="offline" aria-pressed="false"><strong>{{index .Counts "offline"}}</strong><span>Offline</span></button>
+<button type="button" class="proctor-count is-alert" data-filter="perhatian" aria-pressed="false"><strong>{{index .Counts "perhatian"}}</strong><span>Perlu perhatian</span></button>
+<button type="button" class="proctor-count" data-filter="selesai" aria-pressed="false"><strong>{{index .Counts "selesai"}}</strong><span>Selesai</span></button>
+</div>{{end}}
+
+{{/* proctor_session_actions: aksi untuk semua peserta. Dipakai di menu bilah atas (HP) dan panel kiri (tablet/laptop). Argumen: dict S, P (awalan id). */}}
+{{define "proctor_session_actions"}}{{$p := .P}}{{with .S}}
+<div class="proctor-actions">
+{{if .PausedAt}}
+<form method="post" action="/ujian/sesi/{{.ID}}/awasi/aksi">{{ csrfField }}<input type="hidden" name="aksi" value="lanjut"><button type="submit" class="btn btn-primary w-full">Lanjutkan semua</button></form>
+{{else}}
+<form method="post" action="/ujian/sesi/{{.ID}}/awasi/aksi" data-confirm="Jeda semua peserta? Layar mereka terkunci dan waktu berhenti sampai dilanjutkan.">{{ csrfField }}<input type="hidden" name="aksi" value="jeda"><button type="submit" class="btn btn-ghost w-full">Jeda semua</button></form>
+{{end}}
+<form method="post" action="/ujian/sesi/{{.ID}}/awasi/aksi" class="proctor-inline">{{ csrfField }}<input type="hidden" name="aksi" value="waktu">
+<label class="sr-only" for="{{$p}}-mins">Menit</label>
+<select id="{{$p}}-mins" name="menit"><option value="5">+5 menit</option><option value="10" selected>+10 menit</option><option value="15">+15 menit</option><option value="30">+30 menit</option></select>
+<button type="submit" class="btn btn-ghost">Tambah waktu semua</button></form>
+<form method="post" action="/ujian/sesi/{{.ID}}/awasi/aksi">{{ csrfField }}
+{{if .TokenReq}}<input type="hidden" name="aksi" value="token_off"><button type="submit" class="btn btn-ghost w-full">Lepas token</button>
+{{else}}<input type="hidden" name="aksi" value="token_on"><button type="submit" class="btn btn-ghost w-full">Wajibkan token</button>{{end}}</form>
+</div>
+<form method="post" action="/ujian/sesi/{{.ID}}/awasi/aksi" class="stack">{{ csrfField }}<input type="hidden" name="aksi" value="catat">
+<label for="{{$p}}-note">Catatan kejadian sesi (masuk berita acara)</label>
+<textarea id="{{$p}}-note" name="catatan" rows="2" maxlength="500" placeholder="Mis. listrik padam 10.15–10.25, semua peserta dijeda."></textarea>
+<button type="submit" class="btn btn-ghost">Simpan catatan</button></form>
+<form method="post" action="/ujian/sesi/{{.ID}}/awasi/aksi" class="proctor-close" data-confirm="Tutup sesi? Peserta yang masih mengerjakan langsung dikumpulkan dan tidak ada yang bisa mulai lagi.">{{ csrfField }}<input type="hidden" name="aksi" value="tutup"><button type="submit" class="btn btn-danger w-full">Tutup sesi</button></form>
 {{end}}{{end}}
