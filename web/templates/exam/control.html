@@ -4,23 +4,16 @@
 {{define "content"}}
 {{template "back_nav" crumbs "Ujian" "/ujian" "Agenda" "/ujian/agenda" .Event.Name (printf "/ujian/agenda/%s" .Event.ID) "Pusat kendali" ""}}
 <div class="control" data-control data-data-url="/ujian/agenda/{{.Event.ID}}/kendali/data">
-<header class="control-head work-head">
-<div class="min-w-0">
-<h1 class="text-2xl font-bold">Pusat kendali</h1>
-<p class="muted mb-0">{{.Event.Name}} · {{.Day}} · waktu {{.Zone}}</p>
+<header class="control-head proctor-bar work-head">
+<div class="proctor-bar-main min-w-0">
+<h1 class="proctor-title">Pusat kendali</h1>
+<p class="proctor-bar-meta">{{.Event.Name}} · {{.Day}} · waktu {{.Zone}}</p>
 </div>
-</header>
-
-{{template "flash" .}}
-{{if not .Today}}<p class="alert alert-info">Agenda ini tidak berlangsung hari ini ({{.Event.DatesLabel}}). Kartu ruang tampil pada hari ujian.</p>{{end}}
-{{if not .CanWrite}}<p class="alert alert-info">Anda hanya bisa melihat. Aksi tersedia untuk koordinator ujian dan admin TU.</p>{{end}}
-
-<div data-live>{{template "control_live" .}}</div>
-<p class="hint text-right mt-2" aria-live="off"><span data-updated>Diperbarui baru saja</span></p>
-
-{{if .CanWrite}}
-<section class="card stack mt-4" aria-labelledby="bulk-title">
-<h2 class="card-title" id="bulk-title">Aksi untuk beberapa ruang</h2>
+{{if .CanWrite}}<div class="proctor-bar-actions">
+<details class="menu-details">
+<summary class="btn btn-primary">Aksi untuk ruang <span data-picked-n></span></summary>
+<div class="menu-panel control-menu-panel stack">
+<p class="hint mb-0">Centang ruang di kartu, atau pilih semua sesi yang berlangsung.</p>
 <form method="post" action="/ujian/agenda/{{.Event.ID}}/kendali/aksi" id="bulk" class="stack" data-bulk novalidate>{{ csrfField }}
 <fieldset class="control-target">
 <legend class="text-sm font-semibold">Untuk</legend>
@@ -43,7 +36,27 @@
 <p class="hint" id="bulk-msg-hint">Muncul sebagai banner di layar peserta dalam ±10 detik dan tercatat di berita acara. Nomor soal bisa berbeda antarpeserta bila urutan diacak; sebutkan juga kutipan soalnya.</p></div>
 <button type="submit" name="aksi" value="pesan" class="btn btn-primary">Kirim pesan</button>
 </form>
-</section>
+</div>
+</details>
+<details class="menu-details">
+<summary class="btn btn-ghost">Lainnya</summary>
+<div class="menu-panel menu-panel-sm stack">
+<a class="menu-link" href="#move-title">Pindahkan peserta</a>
+<a class="menu-link" href="#swap-title">Ganti pengawas</a>
+<a class="menu-link" href="#recap-title">Rekap hari ini</a>
+</div>
+</details>
+</div>{{end}}
+</header>
+
+{{template "flash" .}}
+{{if not .Today}}<p class="alert alert-info">Agenda ini tidak berlangsung hari ini ({{.Event.DatesLabel}}). Kartu ruang tampil pada hari ujian.</p>{{end}}
+{{if not .CanWrite}}<p class="alert alert-info">Anda hanya bisa melihat. Aksi tersedia untuk koordinator ujian dan admin TU.</p>{{end}}
+
+<div data-live>{{template "control_live" .}}</div>
+<p class="hint text-right mt-2" aria-live="off"><span data-updated>Diperbarui baru saja</span></p>
+
+{{if .CanWrite}}
 
 <div class="control-grid mt-4">
 <section class="card stack" aria-labelledby="move-title">
@@ -140,6 +153,7 @@
 </div>
 <span class="badge">{{if eq .Phase "belum"}}Belum mulai{{else if eq .Phase "berlangsung"}}{{if .Paused}}Dijeda{{else}}Berlangsung{{end}}{{else}}Selesai{{end}}</span>
 </div>
+{{if .Attention}}<p class="mb-0"><span class="badge badge-danger">{{.Attention}} perlu perhatian{{with .Away}} · {{.}} keluar halaman{{end}}</span></p>{{end}}
 <p class="control-proctor text-sm mb-0">Pengawas: <strong>{{.Proctor}}</strong>{{if .ProctorIDs}} · {{if .ProctorOpen}}<span class="text-emerald-700">membuka layar</span>{{else if .ProctorEver}}layar tidak dibuka{{else}}belum membuka layar{{end}}{{end}}</p>
 <dl class="control-nums">
 <div><dt>Hadir</dt><dd>{{.Present}}/{{.Total}}</dd></div>

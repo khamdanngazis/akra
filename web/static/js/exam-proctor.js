@@ -62,12 +62,26 @@
 
   // ---- Saring per status. ----
   var filter = "";
+  // Kelompok yang dilipat dan dibuka pengawas tetap terbuka setelah
+  // pembaruan (T171).
+  var unfolded = {};
+  live.addEventListener("click", function (e) {
+    var sum = e.target.closest && e.target.closest("[data-fold] > summary");
+    if (sum) unfolded[sum.parentElement.getAttribute("data-fold")] = !sum.parentElement.open;
+  });
   function applyFilter() {
     var shown = 0;
     live.querySelectorAll("[data-row]").forEach(function (row) {
       var on = !filter || (" " + row.getAttribute("data-filters") + " ").indexOf(" " + filter + " ") >= 0;
       row.hidden = !on;
       if (on) shown++;
+    });
+    live.querySelectorAll("[data-group]").forEach(function (g) {
+      g.hidden = !g.querySelector("[data-row]:not([hidden])");
+    });
+    live.querySelectorAll("[data-fold]").forEach(function (f) {
+      var key = f.getAttribute("data-fold");
+      f.open = filter === key || !!unfolded[key];
     });
     live.querySelectorAll("[data-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filter") === filter ? "true" : "false"); });
     var empty = live.querySelector("[data-empty]");
@@ -130,6 +144,15 @@
       el.textContent = awayText(now - (parseInt(el.getAttribute("data-away-since"), 10) || now));
     });
   }
+  // Status sesi (fase, sisa waktu, dijeda) juga tampil di bilah atas
+  // yang tetap terlihat saat menggulir (T171).
+  var barStatus = root.querySelector("[data-bar-status]");
+  function copyStatus() {
+    var src = live.querySelector("template[data-bar-src]");
+    if (!barStatus || !src) return;
+    barStatus.innerHTML = src.innerHTML;
+    root.classList.add("has-bar-status");
+  }
   function refreshSheet() {
     if (!sheetOpen() || !sheetPid) return;
     var row = live.querySelector('[data-row][data-pid="' + sheetPid + '"] [data-open]');
@@ -151,6 +174,7 @@
         markEvents(false);
         syncServer();
         tickAway();
+        copyStatus();
         refreshSheet();
         window.scrollTo(0, scrollY);
         lastAt = Date.now();
@@ -174,6 +198,7 @@
   applyFilter();
   syncServer();
   tickAway();
+  copyStatus();
 
   // ---- Lembar aksi per peserta. ----
   var sheet = root.querySelector("[data-sheet]");

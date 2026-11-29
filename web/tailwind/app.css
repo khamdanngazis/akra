@@ -3271,8 +3271,20 @@
 /* Layar pengawas (T143): HP lebih dulu. */
 @layer components {
   .proctor { @apply mx-auto grid max-w-3xl grid-cols-1 gap-3; }
-  .proctor-head { @apply grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center; }
-  .proctor-title { @apply text-xl font-bold; }
+  /* Bilah atas tetap (T171): ruang, status, Aksi sesi, Bantuan. */
+  .proctor-bar { @apply sticky top-16 z-20 -mx-4 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border; }
+  .proctor-bar-main { @apply grid flex-1 gap-0.5; }
+  .proctor-title { @apply m-0 truncate text-lg font-bold leading-tight; }
+  .proctor-bar-meta { @apply m-0 truncate text-xs text-slate-500; }
+  .proctor-bar-status { @apply flex flex-wrap items-center gap-x-2 text-xs; }
+  .proctor-bar-status .badge { @apply py-0; }
+  .proctor-bar-actions { @apply flex flex-none items-center gap-2; }
+  .proctor-bar-actions > .menu-details > summary { @apply max-sm:min-h-10 max-sm:px-3; }
+  /* Status sesi sudah di bilah atas: baris di atas kotak jumlah disembunyikan. */
+  .has-bar-status .proctor-sticky .proctor-status { display: none; }
+  .proctor-menu-panel { @apply w-80 max-w-[calc(100vw-2rem)]; }
+  .control-menu-panel { @apply w-[26rem] max-w-[calc(100vw-2rem)]; }
+  .proctor-menu-panel .proctor-actions { @apply sm:grid-cols-1; }
   .proctor-token { @apply grid justify-items-center gap-1 rounded-xl bg-slate-900 px-4 py-3 text-center text-white; }
   .proctor-token .muted { @apply text-slate-300; }
   .proctor-token .btn { @apply mt-1 bg-white; }
@@ -3287,15 +3299,26 @@
   .proctor-count[aria-pressed="true"] { @apply border-blue-600 bg-blue-50 ring-2 ring-blue-600; }
   .proctor-count.is-warn strong { @apply text-amber-700; }
   .proctor-count.is-alert strong { @apply text-red-700; }
-  .proctor-list { @apply mt-3 grid list-none gap-2 p-0; }
+  /* Daftar berkelompok dan ringkas (T171). */
+  .proctor-groups { @apply mt-3 grid gap-4; }
+  .proctor-group[hidden] { display: none; }
+  .proctor-group-title { @apply m-0 flex items-center gap-2 text-sm font-semibold text-slate-700; }
+  .proctor-group.is-alert .proctor-group-title { @apply text-red-700; }
+  .proctor-group-n { @apply rounded-full bg-slate-100 px-2 text-xs font-semibold text-slate-600; }
+  .proctor-group.is-alert .proctor-group-n { @apply bg-red-100 text-red-700; }
+  .proctor-fold > summary { @apply cursor-pointer list-none; }
+  .proctor-fold > summary::-webkit-details-marker { display: none; }
+  .proctor-fold > summary::after { content: "▾"; @apply text-slate-400; }
+  .proctor-fold[open] > summary::after { content: "▴"; }
+  .proctor-list { @apply mt-2 grid list-none gap-1.5 p-0; }
   .proctor-row[hidden] { display: none; }
-  .proctor-row-btn { @apply flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 text-start; min-height: 3.5rem; }
+  .proctor-row-btn { @apply flex w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-start; min-height: 2.75rem; }
   .proctor-row-btn:disabled { @apply cursor-default; }
   .proctor-row.is-alert .proctor-row-btn { @apply border-red-300 bg-red-50; }
   .proctor-row.is-new .proctor-row-btn { @apply ring-2 ring-amber-400; }
   .proctor-row-main { @apply grid min-w-0 flex-1 gap-0.5; }
   .proctor-name { @apply truncate font-semibold; }
-  .proctor-meta { @apply text-sm text-slate-600; }
+  .proctor-meta { @apply truncate text-xs text-slate-600 sm:text-sm; }
   .proctor-tags { @apply flex flex-wrap items-center gap-1; }
   .proctor-state { @apply size-3 shrink-0 rounded-full bg-slate-300; }
   .proctor-state.is-mengerjakan { @apply bg-emerald-500; }

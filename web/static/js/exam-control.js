@@ -30,6 +30,9 @@
     if (!picked) return;
     var n = Object.keys(chosen).length;
     picked.textContent = n ? "(" + n + " ruang)" : "(belum ada)";
+    // Jumlah ruang dicentang juga di tombol menu bilah atas (T171).
+    var pn = root.querySelector("[data-picked-n]");
+    if (pn) pn.textContent = n ? "(" + n + ")" : "";
   }
   live.addEventListener("change", function (e) {
     if (e.target.matches("[data-pick]")) {

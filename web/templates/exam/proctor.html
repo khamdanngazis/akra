@@ -4,21 +4,55 @@
 {{define "content"}}
 {{template "back_nav" crumbs "Ujian" "/ujian" "Sesi saya" "/ujian/sesi-saya" .S.Title ""}}
 <div class="proctor" data-tour="pengawas" data-proctor data-data-url="/ujian/sesi/{{.S.ID}}/awasi/data" data-action-url="/ujian/sesi/{{.S.ID}}/awasi/peserta/">
-<header class="proctor-head work-head card">
-<div class="min-w-0">
+<header class="proctor-bar work-head">
+<div class="proctor-bar-main min-w-0">
 <h1 class="proctor-title">{{.S.Title}}</h1>
-<p class="muted text-sm">{{.S.ExamName}}{{with .S.Subject}} · {{.}}{{end}} · {{.When}}{{if .S.ExtraMinutes}} · +{{.S.ExtraMinutes}} menit{{end}}</p>
-<p class="proctor-help text-sm mb-0"><a href="/ujian/bantuan" data-tour-step="5" data-tour-title="Butuh bantuan?" data-tour-text="Langkah pemecahan masalah umum (peserta tidak bisa masuk, HP mati, offline, layar terkunci) dan kontak dukungan AKRA.">Butuh bantuan?</a> · <a href="/ujian/panduan/pengawas.pdf">Panduan pengawas (PDF)</a><button type="button" class="link-btn" data-tour-start hidden><span class="text-slate-400" aria-hidden="true">&nbsp;·&nbsp;</span>Tur singkat</button></p>
+<p class="proctor-bar-meta">{{.S.ExamName}}{{with .S.Subject}} · {{.}}{{end}} · {{.When}}{{if .S.ExtraMinutes}} · +{{.S.ExtraMinutes}} menit{{end}}</p>
+<div class="proctor-bar-status" data-bar-status aria-hidden="true"></div>
 </div>
+<div class="proctor-bar-actions">
+{{if and .CanWrite (not .Ended)}}<details class="menu-details proctor-menu">
+<summary class="btn btn-primary" data-tour-step="4" data-tour-title="Aksi sesi" data-tour-text="Jeda, tambah waktu, token, atau tutup sesi untuk semua peserta sekaligus, dan catat kejadian untuk berita acara. Selalu di bilah atas, tidak perlu menggulir.">Aksi sesi</summary>
+<div class="menu-panel proctor-menu-panel stack">
+<div class="proctor-actions">
+{{if .S.PausedAt}}
+<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi">{{ csrfField }}<input type="hidden" name="aksi" value="lanjut"><button type="submit" class="btn btn-primary w-full">Lanjutkan semua</button></form>
+{{else}}
+<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" data-confirm="Jeda semua peserta? Layar mereka terkunci dan waktu berhenti sampai dilanjutkan.">{{ csrfField }}<input type="hidden" name="aksi" value="jeda"><button type="submit" class="btn btn-ghost w-full">Jeda semua</button></form>
+{{end}}
+<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" class="proctor-inline">{{ csrfField }}<input type="hidden" name="aksi" value="waktu">
+<label class="sr-only" for="all-mins">Menit</label>
+<select id="all-mins" name="menit"><option value="5">+5 menit</option><option value="10" selected>+10 menit</option><option value="15">+15 menit</option><option value="30">+30 menit</option></select>
+<button type="submit" class="btn btn-ghost">Tambah waktu semua</button></form>
+<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi">{{ csrfField }}
+{{if .S.TokenReq}}<input type="hidden" name="aksi" value="token_off"><button type="submit" class="btn btn-ghost w-full">Lepas token</button>
+{{else}}<input type="hidden" name="aksi" value="token_on"><button type="submit" class="btn btn-ghost w-full">Wajibkan token</button>{{end}}</form>
+<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" data-confirm="Tutup sesi? Peserta yang masih mengerjakan langsung dikumpulkan dan tidak ada yang bisa mulai lagi.">{{ csrfField }}<input type="hidden" name="aksi" value="tutup"><button type="submit" class="btn btn-danger w-full">Tutup sesi</button></form>
+</div>
+<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" class="stack">{{ csrfField }}<input type="hidden" name="aksi" value="catat">
+<label for="session-note">Catatan kejadian sesi (masuk berita acara)</label>
+<textarea id="session-note" name="catatan" rows="2" maxlength="500" placeholder="Mis. listrik padam 10.15–10.25, semua peserta dijeda."></textarea>
+<button type="submit" class="btn btn-ghost">Simpan catatan</button></form>
+</div>
+</details>{{end}}
+<details class="menu-details">
+<summary class="btn btn-ghost" data-tour-step="5" data-tour-title="Butuh bantuan?" data-tour-text="Langkah pemecahan masalah umum (peserta tidak bisa masuk, HP mati, offline, layar terkunci), panduan pengawas, dan tur singkat.">Bantuan</summary>
+<div class="menu-panel menu-panel-sm stack">
+<a class="menu-link" href="/ujian/bantuan">Butuh bantuan?</a>
+<a class="menu-link" href="/ujian/panduan/pengawas.pdf">Panduan pengawas (PDF)</a>
+<button type="button" class="menu-link" data-tour-start hidden>Tur singkat</button>
+</div>
+</details>
+</div>
+</header>
 {{if .Token.Required}}
-<div class="proctor-token" data-tour-step="3" data-tour-title="Token" data-tour-text="Token berganti berkala. Bila sesi mewajibkan token, tampilkan layar penuh di proyektor atau diktekan kepada peserta." data-token data-next="{{.Token.NextAt.UnixMilli}}">
+<div class="proctor-token card" data-tour-step="3" data-tour-title="Token" data-tour-text="Token berganti berkala. Bila sesi mewajibkan token, tampilkan layar penuh di proyektor atau diktekan kepada peserta." data-token data-next="{{.Token.NextAt.UnixMilli}}">
 <span class="text-sm muted">Token</span>
 <strong class="proctor-token-code" data-token-code>{{.Token.Token}}</strong>
 <span class="text-sm muted">berganti dalam <span data-token-left>--:--</span></span>
 <a class="btn btn-ghost btn-sm" href="/ujian/sesi/{{.S.ID}}/token" target="_blank" rel="noopener">Tampilkan layar penuh</a>
 </div>
 {{end}}
-</header>
 
 {{template "flash" .}}
 {{with .NewCode}}
@@ -56,30 +90,7 @@
 <div data-live>{{template "proctor_live" .}}</div>
 <p class="hint text-right mt-2" aria-live="off"><span data-updated>Diperbarui baru saja</span></p>
 
-{{if .CanWrite}}{{if not .Ended}}
-<section class="card stack mt-4" data-tour-step="4" data-tour-title="Aksi sesi" data-tour-text="Jeda, tambah waktu, atau tutup sesi untuk semua peserta sekaligus. Catatan kejadian masuk berita acara.">
-<h2 class="card-title">Aksi sesi</h2>
-<div class="proctor-actions">
-{{if .S.PausedAt}}
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi">{{ csrfField }}<input type="hidden" name="aksi" value="lanjut"><button type="submit" class="btn btn-primary w-full">Lanjutkan semua</button></form>
-{{else}}
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" data-confirm="Jeda semua peserta? Layar mereka terkunci dan waktu berhenti sampai dilanjutkan.">{{ csrfField }}<input type="hidden" name="aksi" value="jeda"><button type="submit" class="btn btn-ghost w-full">Jeda semua</button></form>
-{{end}}
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" class="proctor-inline">{{ csrfField }}<input type="hidden" name="aksi" value="waktu">
-<label class="sr-only" for="all-mins">Menit</label>
-<select id="all-mins" name="menit"><option value="5">+5 menit</option><option value="10" selected>+10 menit</option><option value="15">+15 menit</option><option value="30">+30 menit</option></select>
-<button type="submit" class="btn btn-ghost">Tambah waktu semua</button></form>
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi">{{ csrfField }}
-{{if .S.TokenReq}}<input type="hidden" name="aksi" value="token_off"><button type="submit" class="btn btn-ghost w-full">Lepas token</button>
-{{else}}<input type="hidden" name="aksi" value="token_on"><button type="submit" class="btn btn-ghost w-full">Wajibkan token</button>{{end}}</form>
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" data-confirm="Tutup sesi? Peserta yang masih mengerjakan langsung dikumpulkan dan tidak ada yang bisa mulai lagi.">{{ csrfField }}<input type="hidden" name="aksi" value="tutup"><button type="submit" class="btn btn-danger w-full">Tutup sesi</button></form>
-</div>
-<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/aksi" class="stack">{{ csrfField }}<input type="hidden" name="aksi" value="catat">
-<label for="session-note">Catatan kejadian sesi (masuk berita acara)</label>
-<textarea id="session-note" name="catatan" rows="2" maxlength="500" placeholder="Mis. listrik padam 10.15–10.25, semua peserta dijeda."></textarea>
-<button type="submit" class="btn btn-ghost">Simpan catatan</button></form>
-</section>
-{{end}}{{end}}
+
 
 
 {{if .CanWrite}}
@@ -115,6 +126,8 @@
 
 {{define "proctor_live"}}
 {{$l := .Live}}
+<div class="proctor-sticky">
+<template data-bar-src><span class="badge">{{if eq $l.Phase "belum"}}Belum mulai{{else if eq $l.Phase "berlangsung"}}Berlangsung{{else}}Selesai{{end}}</span>{{with $l.Remaining}}<span>sisa <strong>{{.}}</strong></span>{{end}}{{if $l.Paused}}<span class="badge badge-warning">Dijeda</span>{{end}}</template>
 <div class="proctor-status" data-phase="{{$l.Phase}}">
 <span class="badge">{{if eq $l.Phase "belum"}}Belum mulai{{else if eq $l.Phase "berlangsung"}}Berlangsung{{else}}Selesai{{end}}</span>
 {{with $l.Remaining}}<span class="text-sm">Sesi berakhir dalam <strong>{{.}}</strong></span>{{end}}
@@ -128,10 +141,27 @@
 <button type="button" class="proctor-count is-alert" data-filter="perhatian" aria-pressed="false"><strong>{{index $l.Counts "perhatian"}}</strong><span>Perlu perhatian</span></button>
 <button type="button" class="proctor-count" data-filter="selesai" aria-pressed="false"><strong>{{index $l.Counts "selesai"}}</strong><span>Selesai</span></button>
 </div>
-<ul class="proctor-list" data-list data-tour-step="2" data-tour-title="Arti warna" data-tour-text="Titik abu-abu: belum mulai. Hijau: mengerjakan. Kuning: offline. Biru: selesai. Baris merah: perlu perhatian, mis. keluar halaman atau terkunci. Ketuk nama untuk izinkan pindah perangkat, buka kunci, reset login, atau tambah waktu.">
-{{range $l.Rows}}
+</div>
+<div class="proctor-groups" data-list data-tour-step="2" data-tour-title="Arti warna" data-tour-text="Peserta dikelompokkan: Perlu perhatian di paling atas (keluar halaman, terkunci, offline, minta pindah perangkat), lalu mengerjakan, belum mulai, dan selesai (dilipat). Ketuk nama untuk izinkan pindah perangkat, buka kunci, reset login, atau tambah waktu.">
+{{range $l.Groups}}
+<section class="proctor-group{{if eq .Key "perhatian"}} is-alert{{end}}" data-group="{{.Key}}">
+{{if .Folded}}<details class="proctor-fold" data-fold="{{.Key}}"><summary class="proctor-group-title">{{.Title}} <span class="proctor-group-n">{{len .Rows}}</span></summary>
+{{else}}<h2 class="proctor-group-title">{{.Title}} <span class="proctor-group-n">{{len .Rows}}</span></h2>
+{{end}}<ul class="proctor-list">
+{{range .Rows}}{{template "proctor_row" dict "R" . "CanWrite" $l.CanWrite}}{{end}}
+</ul>
+{{if .Folded}}</details>{{end}}
+</section>
+{{else}}<p class="muted empty-guide">Belum ada peserta di sesi ini. Peserta dibagikan dari agenda atau jadwal ujian; hubungi koordinator ujian bila daftar seharusnya terisi.</p>{{end}}
+</div>
+<p class="muted text-sm" data-empty hidden>Tidak ada peserta dengan status ini.</p>
+<span hidden data-updated-at="{{$l.UpdatedAt}}"></span>
+{{end}}
+
+{{/* proctor_row: satu peserta di layar pengawas. Argumen: dict R (proctorRow), CanWrite. */}}
+{{define "proctor_row"}}{{$can := .CanWrite}}{{with .R}}
 <li class="proctor-row{{if .NeedsAttention}} is-alert{{end}}" data-row data-filters="{{.Filters}}" data-pid="{{.ParticipantID}}" data-event="{{.LastEvent}}" data-away="{{.AwayMillis}}">
-<button type="button" class="proctor-row-btn"{{if $l.CanWrite}} data-open{{else}} disabled{{end}} data-name="{{.Name}}" data-state="{{.State}}"
+<button type="button" class="proctor-row-btn"{{if $can}} data-open{{else}} disabled{{end}} data-name="{{.Name}}" data-state="{{.State}}"
  data-locked="{{.Locked}}" data-paused="{{.Paused}}" data-status="{{if .NeedsAttention}}{{range $i, $a := .Attention}}{{if $i}} · {{end}}{{$a}}{{end}}{{else if eq .State "belum"}}Belum mulai{{else if eq .State "mengerjakan"}}Mengerjakan{{if .Paused}} (dijeda){{end}}{{else if eq .State "offline"}}Offline{{else}}Selesai{{end}}">
 <span class="proctor-row-main">
 <span class="proctor-name">{{.Name}}</span>
@@ -142,8 +172,4 @@
 <span class="proctor-new badge badge-warning" hidden>Baru</span>
 </button>
 </li>
-{{else}}<li class="muted empty-guide">Belum ada peserta di sesi ini. Peserta dibagikan dari agenda atau jadwal ujian; hubungi koordinator ujian bila daftar seharusnya terisi.</li>{{end}}
-</ul>
-<p class="muted text-sm" data-empty hidden>Tidak ada peserta dengan status ini.</p>
-<span hidden data-updated-at="{{$l.UpdatedAt}}"></span>
-{{end}}
+{{end}}{{end}}

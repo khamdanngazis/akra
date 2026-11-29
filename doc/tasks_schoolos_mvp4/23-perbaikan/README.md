@@ -24,7 +24,7 @@ P0 dan P1 diselesaikan sebelum gelombang rollout berikutnya.
 | Task | Prioritas | Sumber | Ringkasan | Status |
 |---|---|---|---|---|
 | [T170](T170-coba-sebagai-siswa.md) | P2 | Pemilik produk, demo staging (2026-11-29) | Coba sebagai siswa: mengerjakan ujian sendiri seperti siswa tanpa tercatat di hasil | selesai |
-| [T171](T171-tata-letak-layar-pengawas.md) | P1 | Pemilik produk, demo staging (2026-11-29) | Tata letak layar pengawas dan pusat kendali: aksi sesi di bilah atas, perlu perhatian di atas, daftar 50 siswa ringkas | belum |
+| [T171](T171-tata-letak-layar-pengawas.md) | P1 | Pemilik produk, demo staging (2026-11-29) | Tata letak layar pengawas dan pusat kendali: aksi sesi di bilah atas, perlu perhatian di atas, daftar 50 siswa ringkas | selesai (uji keterbacaan menyusul) |
 | [T172](T172-cari-peserta-pengawas.md) | P1 | Pemilik produk, demo staging (2026-11-29) | Cari peserta (nama, NIS, nomor) di layar pengawas dan pusat kendali | belum |
 | [T173](T173-kartu-hilang.md) | P1 | Pemilik produk, demo staging (2026-11-29) | Kartu hilang/tertinggal: tombol yang mudah ditemukan, kode baru per siswa, cetak kartu satu siswa | belum |
 | [T174](T174-keluar-halaman-langsung-terlihat.md) | P1 | Pemilik produk, demo staging (2026-11-29) | Siswa keluar halaman langsung terlihat pengawas (lapor saat mulai keluar, pembaruan 5 detik) | selesai (uji beban dan cek HP menyusul) |

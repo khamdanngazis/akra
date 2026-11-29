@@ -8,7 +8,15 @@ Versi cetak 1 halaman: **Ujian → Bantuan → Panduan pengawas** (PDF). Penjela
 
 **Ujian → Sesi saya**. Sesi tampil pada hari ujian bila Anda ditugasi sebagai pengawas. Layar pengawas bisa dibuka mulai 30 menit sebelum sesi. Aksi pengawas berlaku sampai 2 jam sesudah sesi.
 
-Saat pertama dibuka, tur singkat menunjukkan bagian-bagian layar. Putar ulang dengan **Tur singkat** di bawah judul sesi.
+Saat pertama dibuka, tur singkat menunjukkan bagian-bagian layar. Putar ulang lewat **Bantuan → Tur singkat** di bilah atas.
+
+**Bilah atas** selalu terlihat walau daftar peserta panjang. Isinya ruang, status dan sisa waktu sesi, tombol **Aksi sesi**, dan **Bantuan**.
+
+**Daftar peserta dikelompokkan:**
+- **Perlu perhatian** paling atas: sedang keluar halaman, terkunci, offline, atau minta pindah perangkat. Datangi peserta di kelompok ini lebih dulu;
+- **Mengerjakan**;
+- **Belum mulai**;
+- **Selesai**, dilipat; ketuk untuk membuka.
 
 ## Arti warna
 
@@ -18,7 +26,7 @@ Saat pertama dibuka, tur singkat menunjukkan bagian-bagian layar. Putar ulang de
 | Titik hijau | Mengerjakan |
 | Titik kuning | Offline. Peserta tetap mengerjakan; jawaban terkirim saat tersambung |
 | Titik biru | Selesai (jawaban dikumpulkan) |
-| Baris merah | Perlu perhatian: keluar halaman, terkunci, atau mencoba masuk dari perangkat lain |
+| Baris merah | Perlu perhatian: sedang keluar halaman (dengan lamanya), keluar berulang, terkunci, offline, atau mencoba masuk dari perangkat lain |
 | Bingkai kuning "Baru" | Ada kejadian baru sejak dilihat terakhir |
 
 Ketuk angka di ringkasan status untuk menyaring peserta.
@@ -39,8 +47,8 @@ Isi **alasan**: alasan masuk ke berita acara.
 
 ## Aksi sesi
 
-Jeda dan lanjutkan semua peserta, tambah waktu semua, wajibkan atau lepas token, tutup sesi, dan catat kejadian. Setelah sesi selesai, isi catatan lalu **tandatangani berita acara** dengan sandi akun Anda.
+Tombol **Aksi sesi** di bilah atas: jeda dan lanjutkan semua peserta, tambah waktu semua, wajibkan atau lepas token, tutup sesi, dan catat kejadian. Setelah sesi selesai, isi catatan lalu **tandatangani berita acara** dengan sandi akun Anda.
 
 ## Bila ada masalah
 
-Tautan **Butuh bantuan?** di bawah judul sesi berisi langkah cepat untuk masalah yang sering terjadi.
+**Bantuan → Butuh bantuan?** di bilah atas berisi langkah cepat untuk masalah yang sering terjadi.
