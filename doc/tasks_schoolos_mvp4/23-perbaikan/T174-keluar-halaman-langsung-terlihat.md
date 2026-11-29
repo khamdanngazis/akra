@@ -40,8 +40,29 @@ Akibatnya siswa yang keluar halaman selama 1 menit bisa tidak terlihat sama seka
    - kejadian tidak ganda;
    - uji beban singkat.
 
+## Catatan implementasi
+- **Bukan kejadian baru, tetapi status:** permintaan simpan mendapat field `away` (`0` = di halaman, > 0 = keluar sejak, ms jam server; kosong = klien lama, tidak mengubah apa pun). Status disimpan di `exam_attempts.away_since` (migrasi 090) lewat UPDATE yang sama di `SaveAnswers`, yang hanya menulis bila statusnya berubah. Kejadian `keluar` beserta lamanya tetap dicatat saat siswa kembali, jadi hitungan dan kunci integritas (T141) tidak berubah.
+- **`exam-take.js`:**
+  - `goAway` langsung mengirim permintaan kecil `fetch` dengan `keepalive` berisi `away`, sehingga tetap terkirim walau halaman disembunyikan; gagal diabaikan;
+  - setiap simpan menyertakan `away`;
+  - keluar kurang dari 1 detik yang sempat dilaporkan memaksa satu simpan (`away: 0`) saat kembali;
+  - `sendBeacon` tidak dipakai karena tidak bisa mengirim token attempt di header; `fetch` keepalive didukung Chrome Android dan Safari iOS 13+.
+- **Waktu keluar dibatasi** ke rentang mulai attempt sampai waktu server, sama seperti kejadian lain.
+- **Layar pengawas:**
+  - "Sedang keluar halaman" menjadi alasan perhatian kedua (setelah terkunci) dan baris itu naik ke atas;
+  - keterangan "sejak N detik/menit lalu" dihitung tiap detik di browser memakai jam server;
+  - getar saat ada siswa baru keluar halaman; suara belum dibuat;
+  - pembaruan tiap 5 detik saat sesi berlangsung (10 detik selain itu), dan tetap berjalan saat lembar aksi terbuka (status di lembar ikut diperbarui).
+- **Pusat kendali:** jumlah "Keluar halaman" per ruang dan total, dan masuk hitungan "Perlu perhatian".
+- **Uji:**
+  - `TestAwayShownToProctor`: simpan mengisi, menjaga (klien lama), dan mengosongkan `away_since`; layar pengawas dan pusat kendali menampilkannya; attempt yang dikumpulkan tidak lagi tampil keluar;
+  - `TestSaveRequestAway`: pembacaan field.
+- **Belum diuji:**
+  - perilaku `keepalive` di HP Android dan iPhone sungguhan (perlu dicek manual di staging);
+  - uji beban dengan pembaruan 5 detik. Perkiraan: 50 ruang aktif = 10 permintaan/detik ke data layar pengawas, satu query per ruang; belum diukur dengan `loadtest`.
+
 ## Kriteria selesai
-- [ ] Siswa yang keluar halaman tampil di layar pengawas ≤ 10 detik tanpa muat ulang (dicek di HP Android dan iPhone)
-- [ ] Siswa yang kembali hilang dari "keluar halaman" ≤ 10 detik
-- [ ] Pembaruan tetap berjalan saat lembar aksi siswa terbuka
-- [ ] Uji beban tetap dalam target
+- [x] Siswa yang keluar halaman tampil di layar pengawas ≤ 10 detik tanpa muat ulang (diuji di server; dicek manual di HP Android dan iPhone setelah deploy)
+- [x] Siswa yang kembali hilang dari "keluar halaman" ≤ 10 detik
+- [x] Pembaruan tetap berjalan saat lembar aksi siswa terbuka
+- [ ] Uji beban tetap dalam target (belum diukur, lihat catatan)

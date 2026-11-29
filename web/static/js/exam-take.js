@@ -408,7 +408,8 @@
       credentials: "same-origin",
       cache: "no-store",
       headers: headers,
-      body: JSON.stringify({ changes: changes, events: sentEvents, pos: current, msg: messages.acked, rtt: lastRTT })
+      body: JSON.stringify({ changes: changes, events: sentEvents, pos: current, msg: messages.acked, rtt: lastRTT,
+        away: awayStart ? Math.round(awayStart) : 0 })
     }).then(function (res) {
       lastRTT = Math.round(mono() - lastSent);
       return res.json().catch(function () { return {}; }).then(function (body) { return { res: res, body: body }; });
@@ -429,6 +430,7 @@
         return false;
       }
       if (!r.res.ok) throw new Error("save " + r.res.status);
+      if (!awayStart) awayReported = false;
       if (r.body.deadline) deadline = r.body.deadline;
       setPaused(r.body.paused || 0);
       backoff = 0;
@@ -692,6 +694,27 @@
     alarmStart(0);
     remember();
     if (hasPending()) flush();
+    reportAway();
+  }
+  // reportAway memberi tahu server siswa mulai keluar halaman (T174),
+  // agar pengawas melihatnya tanpa menunggu siswa kembali. Permintaan
+  // keepalive kecil tetap terkirim walau halaman disembunyikan atau
+  // dibekukan browser; gagal diabaikan (status keluar tetap dilaporkan
+  // saat kembali).
+  var awayReported = false;
+  function reportAway() {
+    if (trial || !window.fetch) return;
+    awayReported = true;
+    try {
+      fetch(saveURL, {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        keepalive: true,
+        headers: { "Content-Type": "application/json", "X-Attempt-Token": state.token },
+        body: JSON.stringify({ changes: [], events: [], pos: -1, msg: messages.acked, away: Math.round(awayStart) })
+      }).catch(function () {});
+    } catch (e) { /* diabaikan */ }
   }
   // comeBack: kembali ke halaman. Keluar kurang dari 1 detik diabaikan
   // (mis. notifikasi sistem sekejap).
@@ -702,6 +725,8 @@
     if (d < 1000 || submitting) {
       if (alarmBox.hidden) alarmStop();
       remember();
+      // Server sempat diberi tahu keluar: kabari bahwa sudah kembali.
+      if (awayReported && !submitting) flush(true);
       return;
     }
     leaves++;

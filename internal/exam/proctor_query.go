@@ -72,10 +72,20 @@ type MonitorRow struct {
 	LastEvent     int64 // id kejadian keluar halaman/perangkat lain terakhir
 	OtherDevice   bool  // mencoba masuk dari perangkat lain (15 menit terakhir)
 	ExtraMinutes  int
+	// AwaySince: sedang keluar halaman ujian sejak (T174); nil = di halaman.
+	AwaySince *time.Time
 
 	State     string
 	Attention []string // alasan perlu perhatian, urut terpenting
 	Left      time.Duration
+}
+
+// AwayMillis mengembalikan awal keluar halaman (ms Unix), 0 bila di halaman.
+func (r MonitorRow) AwayMillis() int64 {
+	if r.AwaySince == nil {
+		return 0
+	}
+	return r.AwaySince.UnixMilli()
 }
 
 // NeedsAttention melaporkan apakah peserta perlu perhatian pengawas.
@@ -101,7 +111,8 @@ func LoadMonitor(ctx context.Context, q database.DBTX, schoolID, sessionID strin
 			coalesce((SELECT count(*) FROM exam_answers x WHERE x.attempt_id = t.id AND x.value <> 'null'::jsonb), 0),
 			coalesce((SELECT max(ev.id) FROM exam_attempt_events ev WHERE ev.attempt_id = t.id AND ev.kind IN ('keluar', 'perangkat_lain')), 0),
 			EXISTS (SELECT 1 FROM exam_attempt_events ev WHERE ev.attempt_id = t.id AND ev.kind = 'perangkat_lain'
-			        AND ev.occurred_at > $3::timestamptz - interval '15 minutes')
+			        AND ev.occurred_at > $3::timestamptz - interval '15 minutes'),
+			t.away_since
 		FROM exam_session_participants p
 		LEFT JOIN students s ON s.id = p.student_id
 		LEFT JOIN applicants ap ON ap.id = p.applicant_id
@@ -121,7 +132,7 @@ func LoadMonitor(ctx context.Context, q database.DBTX, schoolID, sessionID strin
 		var away int64
 		if err := rows.Scan(&r.ParticipantID, &r.Name, &r.Number, &r.Seat, &r.ExtraMinutes, &r.LoggedIn, &r.CodeLocked,
 			&r.AttemptID, &status, &r.SubmitReason, &r.Deadline, &r.Paused, &r.Locked, &r.LastSeen, &r.Leaves, &away, &r.MoveAllowed,
-			&r.Questions, &r.Answered, &r.LastEvent, &r.OtherDevice); err != nil {
+			&r.Questions, &r.Answered, &r.LastEvent, &r.OtherDevice, &r.AwaySince); err != nil {
 			rows.Close()
 			return Monitor{}, fmt.Errorf("exam: scan monitor: %w", err)
 		}
@@ -158,9 +169,17 @@ func classify(r *MonitorRow, status string, now time.Time) {
 			r.Left = 0
 		}
 	}
-	// Urutan alasan: terkunci, perangkat lain, keluar berulang, offline.
+	// Hanya attempt yang masih dikerjakan yang bisa sedang keluar halaman.
+	if r.State == MonDone || r.State == MonNotStarted {
+		r.AwaySince = nil
+	}
+	// Urutan alasan: terkunci, sedang keluar halaman, perangkat lain, keluar
+	// berulang, offline.
 	if r.Locked && r.State != MonDone {
 		r.Attention = append(r.Attention, "Terkunci")
+	}
+	if r.AwaySince != nil {
+		r.Attention = append(r.Attention, "Sedang keluar halaman")
 	}
 	if r.CodeLocked {
 		r.Attention = append(r.Attention, "Kode terkunci")
@@ -181,18 +200,20 @@ func attentionRank(r MonitorRow) int {
 	switch {
 	case r.Locked && r.State != MonDone, r.CodeLocked:
 		return 0
-	case r.OtherDevice && !r.MoveAllowed && r.State != MonDone:
+	case r.AwaySince != nil:
 		return 1
-	case r.Leaves >= LeaveAttention && r.State != MonDone:
+	case r.OtherDevice && !r.MoveAllowed && r.State != MonDone:
 		return 2
-	case r.State == MonOffline:
+	case r.Leaves >= LeaveAttention && r.State != MonDone:
 		return 3
-	case r.State == MonWorking:
+	case r.State == MonOffline:
 		return 4
-	case r.State == MonNotStarted:
+	case r.State == MonWorking:
 		return 5
+	case r.State == MonNotStarted:
+		return 6
 	}
-	return 6
+	return 7
 }
 
 func sortMonitor(rs []MonitorRow) {

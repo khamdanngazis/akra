@@ -557,6 +557,10 @@ type SaveRequest struct {
 	Pos     int // indeks soal terakhir dibuka; < 0 = tidak berubah
 	// MsgAfter: id pesan koordinator terakhir yang sudah diterima perangkat.
 	MsgAfter int64
+	// Away (T174): status keluar halaman menurut perangkat. < 0 = tidak
+	// dilaporkan (klien lama), 0 = di halaman, > 0 = keluar sejak waktu
+	// ini (ms Unix, jam server).
+	Away int64
 }
 
 // SaveAnswers menyimpan perubahan jawaban dan kejadian integritas attempt
@@ -639,12 +643,15 @@ func SaveAnswers(ctx context.Context, q database.DBTX, schoolID, attemptID, devi
 				leave_count = t.leave_count + lv.n,
 				away_ms = t.away_ms + lv.ms,
 				last_seen_at = $5,
+				away_since = CASE WHEN $17::bigint < 0 THEN t.away_since WHEN $17::bigint = 0 THEN NULL
+				                  ELSE least(greatest(to_timestamp($17::bigint / 1000.0), a.started_at), $5) END,
 				locked_at = CASE WHEN t.locked_at IS NULL AND lv.n > 0 AND a.integrity_limit IS NOT NULL
 				                      AND t.leave_count + lv.n - t.lock_base >= a.integrity_limit THEN $5 ELSE t.locked_at END
 			FROM a, lv
 			WHERE t.id = a.id
 			  AND (lv.n > 0 OR ($10::int >= 0 AND t.current_position <> least($10::int, cardinality(a.question_order) - 1))
-			       OR t.last_seen_at < $5::timestamptz - interval '30 seconds')
+			       OR t.last_seen_at < $5::timestamptz - interval '30 seconds'
+			       OR ($17::bigint >= 0 AND (t.away_since IS NULL) <> ($17::bigint = 0)))
 			RETURNING t.locked_at, t.locked_at IS NOT NULL AND a.locked_at IS NULL AS newly),
 		lk AS (
 			INSERT INTO exam_attempt_events (school_id, attempt_id, kind, occurred_at)
@@ -656,7 +663,7 @@ func SaveAnswers(ctx context.Context, q database.DBTX, schoolID, attemptID, devi
 			                          ORDER BY m.id), '[]')
 			 FROM (SELECT b.id, b.body, b.created_at FROM exam_broadcasts b, a
 			       WHERE b.session_id = a.session_id AND b.id > $15 ORDER BY b.id DESC LIMIT $16) m)`,
-		schoolID, attemptID, deviceID, SaveGrace.String(), now, qs, vs, fs, ss, req.Pos, es, ek, et, ed, req.MsgAfter, BroadcastsPerSave).
+		schoolID, attemptID, deviceID, SaveGrace.String(), now, qs, vs, fs, ss, req.Pos, es, ek, et, ed, req.MsgAfter, BroadcastsPerSave, req.Away).
 		Scan(&found, &deadline, &pausedAt, &lockedAt, new(int64), &msgs)
 	if err != nil {
 		return SaveResult{}, fmt.Errorf("exam: save answers: %w", err)
