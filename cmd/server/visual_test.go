@@ -356,6 +356,30 @@ func TestVisual(t *testing.T) {
 		}
 		save("ujian-detail", ab, "/ujian/paket/"+practice)
 		save("ujian-pengawas", ab, "/ujian/sesi/"+sess+"/awasi")
+		// Ruang besar (T171): 50 peserta, dua sedang mengerjakan dan satu
+		// sedang keluar halaman, untuk memeriksa daftar berkelompok.
+		c6Z := one(`INSERT INTO classes (school_id, academic_year_id, name, grade_level) VALUES ($1, $2, '6Z', 6) RETURNING id`, sid, year)
+		var bigStudents []string
+		for i := 1; i <= 50; i++ {
+			st := one(`INSERT INTO students (school_id, nis, full_name, gender, birth_date) VALUES ($1, $2, $3, 'L', '2014-01-01') RETURNING id`,
+				sid, fmt.Sprintf("2099%03d", i), fmt.Sprintf("Peserta Ruang Besar %02d", i))
+			exec(`INSERT INTO enrollments (school_id, student_id, class_id, academic_year_id, start_date) VALUES ($1, $2, $3, $4, $5)`, sid, st, c6Z, year, start)
+			bigStudents = append(bigStudents, st)
+		}
+		if rec := ab.do(http.MethodPost, "/ujian/latihan", url.Values{"class_id": {c6Z}}); rec.Code != http.StatusSeeOther {
+			t.Fatalf("open practice 6Z: %d", rec.Code)
+		}
+		bigSess := one(`SELECT x.id FROM exam_sessions x WHERE x.school_id = $1 AND x.class_id = $2 LIMIT 1`, sid, c6Z)
+		for i, st := range bigStudents[:3] {
+			pid := one(`SELECT id FROM exam_session_participants WHERE session_id = $1 AND student_id = $2`, bigSess, st)
+			att := one(`INSERT INTO exam_attempts (school_id, exam_id, session_id, participant_id, variant_id, seed, question_order, device_id, started_at, deadline_at, last_seen_at)
+				SELECT $1, x.exam_id, x.id, $3, (SELECT id FROM exam_variants v WHERE v.exam_id = x.exam_id LIMIT 1), 1, '{}', gen_random_uuid(), now(), now() + interval '30 minutes', now()
+				FROM exam_sessions x WHERE x.id = $2 RETURNING id`, sid, bigSess, pid)
+			if i == 0 {
+				exec(`UPDATE exam_attempts SET away_since = now() - interval '90 seconds' WHERE id = $1`, att)
+			}
+		}
+		save("ujian-pengawas-50", ab, "/ujian/sesi/"+bigSess+"/awasi")
 		save("ujian-sesi-saya", ab, "/ujian/sesi-saya")
 		save("ujian-agenda", ab, "/ujian/agenda")
 		save("ujian-ruang", ab, "/ujian/ruang")

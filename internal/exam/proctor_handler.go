@@ -91,8 +91,17 @@ type proctorRow struct {
 	Filters string // status untuk filter: belum, mengerjakan, offline, perhatian, selesai
 }
 
+// proctorGroup adalah satu kelompok daftar peserta di layar pengawas
+// (T171): perlu perhatian, mengerjakan, belum mulai, selesai.
+type proctorGroup struct {
+	Key, Title string
+	Folded     bool // dilipat bawaan (selesai)
+	Rows       []proctorRow
+}
+
 type proctorLive struct {
 	Rows      []proctorRow
+	Groups    []proctorGroup
 	Counts    map[string]int
 	Total     int
 	Phase     string
@@ -177,6 +186,7 @@ func (h *Handler) liveData(ctx context.Context, sa StaffActor, ps ProctorSession
 		}
 		live.Rows = append(live.Rows, pr)
 	}
+	live.Groups = groupProctorRows(live.Rows)
 	return live, tok, nil
 }
 
@@ -587,4 +597,35 @@ func (h *Handler) mySessions(w http.ResponseWriter, r *http.Request) {
 	}
 	h.render.Render(w, r, http.StatusOK, "exam/my_sessions", mySessionsView{User: id, Sessions: MySessionCards(ss, lh.Loc, now),
 		Zone: clock.ZoneLabel(lh.Loc)})
+}
+
+// groupProctorRows mengelompokkan peserta untuk layar pengawas (T171), dalam
+// urutan yang perlu didatangi lebih dulu. Kelompok kosong tidak ikut;
+// urutan di dalam kelompok mengikuti sortMonitor.
+func groupProctorRows(rows []proctorRow) []proctorGroup {
+	gs := []proctorGroup{
+		{Key: "perhatian", Title: "Perlu perhatian"},
+		{Key: "mengerjakan", Title: "Mengerjakan"},
+		{Key: "belum", Title: "Belum mulai"},
+		{Key: "selesai", Title: "Selesai", Folded: true},
+	}
+	for _, r := range rows {
+		i := 1
+		switch {
+		case r.NeedsAttention():
+			i = 0
+		case r.State == MonNotStarted:
+			i = 2
+		case r.State == MonDone:
+			i = 3
+		}
+		gs[i].Rows = append(gs[i].Rows, r)
+	}
+	var out []proctorGroup
+	for _, g := range gs {
+		if len(g.Rows) > 0 {
+			out = append(out, g)
+		}
+	}
+	return out
 }

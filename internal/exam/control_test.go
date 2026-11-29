@@ -62,11 +62,11 @@ func TestControlAccess(t *testing.T) {
 	coordinator := testutil.User{ID: e.teacher2, Role: "guru"}
 
 	rec := e.staffDo(http.MethodGet, e.page, e.a.Admin, nil)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Ruang B") || !strings.Contains(rec.Body.String(), "Aksi untuk beberapa ruang") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Ruang B") || !strings.Contains(rec.Body.String(), "Aksi untuk ruang") {
 		t.Fatalf("admin control = %d", rec.Code)
 	}
 	rec = e.staffDo(http.MethodGet, e.page, e.a.Principal, nil)
-	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "Aksi untuk beberapa ruang") || !strings.Contains(rec.Body.String(), "hanya bisa melihat") {
+	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "Aksi untuk ruang") || !strings.Contains(rec.Body.String(), "hanya bisa melihat") {
 		t.Errorf("principal control = %d (must be read only)", rec.Code)
 	}
 	if rec := e.staffDo(http.MethodGet, e.page+"/data", e.a.Principal, nil); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "control-card") {
@@ -85,7 +85,7 @@ func TestControlAccess(t *testing.T) {
 	if _, err := duty.Assign(context.Background(), e.tx, duty.Actor{SchoolID: e.a.ID, UserID: e.a.Admin.ID}, e.a.YearID, e.teacher2, duty.ExamCoordinator); err != nil {
 		t.Fatal(err)
 	}
-	if rec := e.staffDo(http.MethodGet, e.page, coordinator, nil); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Aksi untuk beberapa ruang") {
+	if rec := e.staffDo(http.MethodGet, e.page, coordinator, nil); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Aksi untuk ruang") {
 		t.Errorf("coordinator control = %d", rec.Code)
 	}
 	// Agenda sekolah lain: 404.

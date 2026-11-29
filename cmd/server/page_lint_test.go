@@ -11,8 +11,9 @@ import (
 // Aturan tata letak halaman staf (T162):
 //   - setiap halaman punya satu header halaman berisi <h1>: .page-header,
 //     atau .work-head di layar kerja (pengawas, pusat kendali);
-//   - header berisi paling banyak satu tombol utama (.btn-primary) dan dua
-//     tombol di luar menu "Lainnya";
+//   - header berisi paling banyak satu tombol utama yang terlihat
+//     (.btn-primary; isi panel menu tidak dihitung, tombol pembukanya
+//     dihitung) dan dua tombol di luar menu "Lainnya";
 //   - tidak ada kartu (.card) di dalam kartu lain;
 //   - tombol berbahaya (merah) hanya di dalam menu (<details>) atau form
 //     dengan konfirmasi.
@@ -32,7 +33,7 @@ func pageLint(body string) []string {
 			switch {
 			case slices.Contains(cls, "page-header") || slices.Contains(cls, "work-head"):
 				headers++
-				if p := countClass(n, "btn-primary"); p > 1 {
+				if p := visiblePrimary(n); p > 1 {
 					out = append(out, fmt.Sprintf("page header has %d primary buttons", p))
 				}
 				if b := visibleButtons(n); b > 2 {
@@ -77,17 +78,6 @@ func attr(n *html.Node, key string) string {
 		}
 	}
 	return ""
-}
-
-func countClass(n *html.Node, class string) int {
-	c := 0
-	if n.Type == html.ElementNode && slices.Contains(nodeClasses(n), class) {
-		c++
-	}
-	for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {
-		c += countClass(ch, class)
-	}
-	return c
 }
 
 func hasTag(n *html.Node, tag string) bool {
@@ -148,4 +138,29 @@ func hasAttr(n *html.Node, key string) bool {
 		}
 	}
 	return false
+}
+
+// visiblePrimary menghitung tombol utama yang terlihat di n: tombol di dalam
+// panel menu (<details>) tidak dihitung, tetapi tombol pembuka menu
+// (<summary>) dihitung (T171).
+func visiblePrimary(n *html.Node) int {
+	c := 0
+	for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {
+		if ch.Type != html.ElementNode {
+			continue
+		}
+		if ch.Data == "details" {
+			for d := ch.FirstChild; d != nil; d = d.NextSibling {
+				if d.Type == html.ElementNode && d.Data == "summary" && slices.Contains(nodeClasses(d), "btn-primary") {
+					c++
+				}
+			}
+			continue
+		}
+		if slices.Contains(nodeClasses(ch), "btn-primary") {
+			c++
+		}
+		c += visiblePrimary(ch)
+	}
+	return c
 }
