@@ -26,6 +26,7 @@ Satu agenda (mis. "PAS Ganjil 2026/2027") berisi jadwal mapel per hari, ruang, g
 Agenda → **Pusat kendali**. Semua ruang dan sesi hari itu di satu layar:
 
 - **Kesehatan server**: "Server normal", "Server lambat atau bermasalah", atau "Server normal, jaringan sekolah lambat". Yang terakhir berarti masalahnya di Wi-Fi/akses internet sekolah.
+- **Cari peserta**: ketik nama, NIS, atau nomor peserta untuk tahu di ruang mana peserta itu hari ini. Ketuk hasilnya (atau Enter bila hanya satu) untuk membuka layar pengawas ruang itu dengan peserta tersebut sudah tersaring.
 - **Aksi untuk ruang** (bilah atas): centang ruang di kartunya, lalu jeda, lanjutkan, tambah waktu, atau **kirim pesan** ke layar peserta.
 - **Kartu ruang** menampilkan lencana merah "N perlu perhatian · N keluar halaman" bila ada peserta yang perlu didatangi.
 - **Ganti pengawas** atau **pindahkan peserta** ke ruang lain bila ada ruang yang bermasalah (bilah atas → **Lainnya**).

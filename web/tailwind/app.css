@@ -3279,6 +3279,9 @@
   .proctor-bar-status { @apply flex flex-wrap items-center gap-x-2 text-xs; }
   .proctor-bar-status .badge { @apply py-0; }
   .proctor-bar-actions { @apply flex flex-none items-center gap-2; }
+  /* Cari peserta di layar pengawas (T172): di luar bagian yang diperbarui. */
+  .proctor-search { @apply mt-3 grid gap-1; }
+  .proctor-search input { @apply w-full sm:max-w-md; }
   .proctor-bar-actions > .menu-details > summary { @apply max-sm:min-h-10 max-sm:px-3; }
   /* Status sesi sudah di bilah atas: baris di atas kotak jumlah disembunyikan. */
   .has-bar-status .proctor-sticky .proctor-status { display: none; }
@@ -3381,6 +3384,12 @@
   .control-target { @apply grid gap-1 border-0 p-0; }
   .control-actions { @apply flex flex-wrap gap-2; }
   .control-grid { @apply grid gap-4 lg:grid-cols-2; }
+  /* Cari peserta di pusat kendali (T172). */
+  .control-search { @apply mt-3 grid gap-1; }
+  .control-search input { @apply w-full sm:max-w-md; }
+  .control-find { @apply m-0 grid list-none gap-1 p-0 sm:max-w-md; }
+  .control-find li { @apply flex min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2; }
+  .control-find li a { @apply min-w-0 truncate; }
   .control-links { @apply ms-5 grid list-disc gap-1; }
   /* Nilai ulang (T146). */
   .key-row { @apply flex flex-wrap items-center gap-3 border-b border-slate-100 py-2; }

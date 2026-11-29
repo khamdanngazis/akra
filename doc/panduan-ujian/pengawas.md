@@ -18,6 +18,8 @@ Saat pertama dibuka, tur singkat menunjukkan bagian-bagian layar. Putar ulang le
 - **Belum mulai**;
 - **Selesai**, dilipat; ketuk untuk membuka.
 
+**Cari peserta:** ketik sebagian nama, NIS, atau nomor kursi di kotak **Cari peserta** di bawah bilah atas. Daftar langsung tersaring (bisa digabung dengan saringan status) dan pencarian tetap saat data diperbarui. Bila tinggal satu peserta, tekan **Enter** untuk membuka aksinya (reset login, tambah waktu, dan lainnya). **Esc** mengosongkan pencarian.
+
 ## Arti warna
 
 | Tanda | Arti |

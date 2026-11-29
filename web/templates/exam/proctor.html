@@ -87,6 +87,11 @@
 <a class="btn btn-ghost" href="/ujian/sesi/{{.S.ID}}/berita-acara.pdf">Unduh PDF</a>
 </section>
 {{end}}
+<div class="proctor-search" role="search">
+<label class="visually-hidden" for="proctor-q">Cari peserta</label>
+<input id="proctor-q" type="search" data-search-input placeholder="Cari nama, NIS, atau nomor kursi" autocomplete="off" enterkeyhint="search">
+<p class="hint mb-0" data-search-hint hidden>Tekan Enter untuk membuka aksi peserta ini.</p>
+</div>
 <div data-live>{{template "proctor_live" .}}</div>
 <p class="hint text-right mt-2" aria-live="off"><span data-updated>Diperbarui baru saja</span></p>
 
@@ -154,13 +159,13 @@
 </section>
 {{else}}<p class="muted empty-guide">Belum ada peserta di sesi ini. Peserta dibagikan dari agenda atau jadwal ujian; hubungi koordinator ujian bila daftar seharusnya terisi.</p>{{end}}
 </div>
-<p class="muted text-sm" data-empty hidden>Tidak ada peserta dengan status ini.</p>
+<p class="muted text-sm" data-empty hidden>Tidak ada peserta yang cocok.</p>
 <span hidden data-updated-at="{{$l.UpdatedAt}}"></span>
 {{end}}
 
 {{/* proctor_row: satu peserta di layar pengawas. Argumen: dict R (proctorRow), CanWrite. */}}
 {{define "proctor_row"}}{{$can := .CanWrite}}{{with .R}}
-<li class="proctor-row{{if .NeedsAttention}} is-alert{{end}}" data-row data-filters="{{.Filters}}" data-pid="{{.ParticipantID}}" data-event="{{.LastEvent}}" data-away="{{.AwayMillis}}">
+<li class="proctor-row{{if .NeedsAttention}} is-alert{{end}}" data-row data-search="{{.Name}} {{.Number}}{{if .Seat}} kursi {{.Seat}}{{end}}" data-filters="{{.Filters}}" data-pid="{{.ParticipantID}}" data-event="{{.LastEvent}}" data-away="{{.AwayMillis}}">
 <button type="button" class="proctor-row-btn"{{if $can}} data-open{{else}} disabled{{end}} data-name="{{.Name}}" data-state="{{.State}}"
  data-locked="{{.Locked}}" data-paused="{{.Paused}}" data-status="{{if .NeedsAttention}}{{range $i, $a := .Attention}}{{if $i}} · {{end}}{{$a}}{{end}}{{else if eq .State "belum"}}Belum mulai{{else if eq .State "mengerjakan"}}Mengerjakan{{if .Paused}} (dijeda){{end}}{{else if eq .State "offline"}}Offline{{else}}Selesai{{end}}">
 <span class="proctor-row-main">
