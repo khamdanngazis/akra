@@ -3280,8 +3280,13 @@
   .proctor-bar-status .badge { @apply py-0; }
   .proctor-bar-actions { @apply flex flex-none items-center gap-2; }
   /* Cari peserta di layar pengawas (T172): di luar bagian yang diperbarui. */
-  .proctor-search { @apply mt-3 grid gap-1; }
-  .proctor-search input { @apply w-full sm:max-w-md; }
+  .proctor-find { @apply mt-3 flex items-start gap-2; }
+  .proctor-search { @apply grid min-w-0 flex-1 gap-1 sm:max-w-md; }
+  .proctor-search input { @apply w-full; }
+  /* Kartu hilang (T173): di samping kotak cari. */
+  .proctor-lost { @apply flex-none; }
+  .proctor-lost > summary { @apply min-h-10 px-3; }
+  .proctor-lost-panel { @apply right-0 w-[min(22rem,calc(100vw-2rem))]; }
   .proctor-bar-actions > .menu-details > summary { @apply max-sm:min-h-10 max-sm:px-3; }
   /* Status sesi sudah di bilah atas: baris di atas kotak jumlah disembunyikan. */
   .has-bar-status .proctor-sticky .proctor-status { display: none; }

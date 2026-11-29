@@ -32,6 +32,8 @@ func (h *Handler) proctorRoutes(r chi.Router) {
 		r.Get("/sesi/{sid}/berita-acara.pdf", h.proctorMinutesPDF)
 		r.Post("/sesi/{sid}/awasi/aksi", h.proctorSessionAction)
 		r.Post("/sesi/{sid}/awasi/peserta/{pid}", h.proctorParticipantAction)
+		// Kartu hilang (T173) dari bilah layar pengawas: peserta dipilih di form.
+		r.Post("/sesi/{sid}/awasi/kartu", h.proctorParticipantAction)
 		r.Post("/sesi/{sid}/berita-acara", h.proctorSign)
 	})
 }
@@ -325,6 +327,8 @@ func actionMessage(err error) string {
 		return "Isi catatan (paling banyak 500 karakter)."
 	case errors.Is(err, ErrSessionOver):
 		return "Sesi sudah berakhir."
+	case errors.As(err, new(*TooEarlyError)):
+		return "Kartu pengganti untuk sesi berikutnya baru bisa dicetak mulai H-3. Cetak dari tab Dokumen ujian nanti."
 	case errors.Is(err, ErrNotFound):
 		return "Peserta belum mulai mengerjakan atau tidak ditemukan."
 	}
@@ -380,8 +384,8 @@ func sessionActionLabel(a string) string {
 }
 
 func participantActionLabel(a string) string {
-	return map[string]string{"pindah": "Izin pindah perangkat", "buka": "Buka kunci", "reset": "Reset login", "waktu": "Tambah waktu",
-		"jeda": "Jeda", "lanjut": "Lanjutkan", "kumpul": "Kumpulkan paksa"}[a]
+	return map[string]string{"pindah": "Izin pindah perangkat", "buka": "Buka kunci", "reset": "Kode baru", "waktu": "Tambah waktu",
+		"jeda": "Jeda", "lanjut": "Lanjutkan", "kumpul": "Kumpulkan paksa", "kartu": "Kartu pengganti"}[a]
 }
 
 // runningAttempt mengembalikan attempt berjalan peserta di sesi.
@@ -402,8 +406,11 @@ func (h *Handler) proctorParticipantAction(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	ctx, now := r.Context(), time.Now()
-	pid := chi.URLParam(r, "pid")
 	f := r.PostForm
+	pid := chi.URLParam(r, "pid")
+	if pid == "" {
+		pid = f.Get("peserta")
+	}
 	var name string
 	if err := h.db.QueryRow(ctx, `SELECT coalesce(s.full_name, a.full_name, '') FROM exam_session_participants p
 		LEFT JOIN students s ON s.id = p.student_id LEFT JOIN applicants a ON a.id = p.applicant_id
@@ -425,6 +432,17 @@ func (h *Handler) proctorParticipantAction(w http.ResponseWriter, r *http.Reques
 			err = UnlockAttempt(ctx, h.db, sa, id, now)
 		}
 		msg = "Kunci " + name + " dibuka."
+	case "kartu":
+		// Kartu hilang/tertinggal (T173): kode baru dan kartu pengganti
+		// satu siswa sebagai PDF; siswa lain tidak terpengaruh.
+		var card Card
+		if card, err = ReplaceCard(ctx, h.db, h.issuer, sa, ps.ID, pid, h.baseURL, now); err == nil {
+			if r := strings.TrimSpace(f.Get("alasan")); r != "" {
+				_ = AddNote(ctx, h.db, sa, ps.ID, pid, "Kartu pengganti: "+r)
+			}
+			h.cardPDF(w, r, sa, card, now)
+			return
+		}
 	case "reset":
 		var code string
 		code, err = ResetLogin(ctx, h.db, h.issuer, sa, pid, now)

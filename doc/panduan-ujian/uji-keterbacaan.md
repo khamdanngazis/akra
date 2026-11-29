@@ -20,7 +20,7 @@ Kriteria selesai T154: panduan pengawas dan siswa 1 halaman **dipahami tanpa pen
 |---|---|---|
 | 1 | Temukan peserta yang offline | Menyaring dengan angka **Offline** atau menyebut titik kuning |
 | 2 | HP peserta mati; peserta pindah ke HP lain | Memakai **Izinkan pindah perangkat** |
-| 3 | Peserta lupa kode | Memakai **Reset login** dan mendiktekan kode baru |
+| 3 | Peserta lupa kode | Memakai **Kode baru saja (diktekan)** dan mendiktekan kode baru |
 | 4 | Listrik padam 10 menit | **Jeda** sesi, lalu **Lanjutkan semua** |
 | 5 | Sesi selesai | Menandatangani berita acara |
 

@@ -43,7 +43,7 @@ func TestGuideText(t *testing.T) {
 	}
 	text := pdfText(b.Bytes())
 	for _, want := range []string{"Sebelum sesi", "Saat sesi", "Sesudah sesi", "Arti warna", "Offline", "Perlu perhatian",
-		"Izinkan pindah perangkat:", "Reset login", "Keterbatasan bunyi", "WhatsApp 081234567890"} {
+		"Izinkan pindah perangkat:", "Kartu hilang?", "Keterbatasan bunyi", "WhatsApp 081234567890"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("proctor guide missing %q", want)
 		}

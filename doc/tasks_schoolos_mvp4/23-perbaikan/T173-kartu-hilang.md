@@ -41,8 +41,27 @@ Kode memang tidak bisa dicetak ulang dengan nilai yang sama, karena disimpan seb
    - PDF satu kartu berisi kode yang valid;
    - hak akses dan audit.
 
+## Catatan implementasi
+- **`ReplaceCard`** (`replace_card.go`): kode baru untuk satu siswa, untuk **semua sesinya yang belum berakhir** dalam cakupan kartunya (agenda bila sesinya bagian agenda, selain itu ujiannya). Alasannya, kartu agenda berlaku untuk semua mapel, jadi kartu pengganti juga harus begitu, dan kartu yang hilang tidak boleh tetap berlaku untuk mapel berikutnya.
+  - aturan H-3 dihitung dari sesi pertama yang belum berakhir;
+  - audit `exam.participant_reset_login` (dengan `card: true`) dan `exam.card_reprint_single`;
+  - `CardScope.Owner` menyaring `loadCardOwners` ke satu siswa/pendaftar.
+- **Kartu PDF** memakai penulis kartu yang sama (satu kartu di A4 dengan garis potong); judulnya "KARTU PENGGANTI · tgl jam · nama ujian".
+- **Kode hanya dibuat saat mencetak.** Kode tersimpan sebagai hash, jadi kode yang sudah didiktekan tidak bisa dicetak belakangan. Dua pilihan dipisah: **Cetak kartu pengganti** (PDF, semua sesi tersisa) dan **Kode baru saja (diktekan)** (aksi reset lama, hanya sesi ini).
+- **Layar pengawas:**
+  - tombol **Kartu hilang?** di samping kotak cari (T172) membuka form: pilih siswa, lalu Cetak kartu pengganti atau Kode baru saja, dengan konfirmasi "Kode lama siswa ini tidak berlaku lagi. Siswa lain tidak terpengaruh.";
+  - route baru `POST /ujian/sesi/{sid}/awasi/kartu` (peserta dari form), memakai handler aksi peserta yang sama;
+  - lembar aksi per siswa: "Reset login (kode baru)" diganti **Kartu hilang: cetak kartu pengganti** dan **Kode baru saja (diktekan)**; catatan berita acara memakai label "Kode baru" / "Kartu pengganti";
+  - langkah tur ke-6 menunjuk tombol Kartu hilang.
+- **Tab Dokumen ujian:** per sesi (setelah kartu dicetak, sesi belum berakhir) ada **Kartu pengganti satu siswa** (pilih siswa → Kode baru + cetak). "Cetak ulang semua kartu" dipindah ke menu tersendiri dengan peringatan dan konfirmasi; centang "Cetak ulang" lama diganti menu itu.
+- **Tab Dokumen agenda:** form **Kartu pengganti satu siswa** dengan NIS/nomor pendaftaran/nomor peserta (`FindEventParticipant`), karena daftar siswa satu agenda bisa ratusan.
+- **Hak:** layar pengawas memakai jendela pengawas (30 menit sebelum sesi); tab Dokumen memakai hak pengelola ujian/admin dengan aturan H-3 seperti cetak kartu.
+- **Bantuan** `/ujian/bantuan`: bagian "Kartu peserta hilang atau tertinggal" paling atas. Panduan pengawas (md dan PDF) dan uji keterbacaan diperbarui.
+- **Uji:** `TestReplaceCard` (kartu lama siswa ditolak, kartu baru diterima, kartu siswa lain tetap, 2 baris audit, sesi lain 404), `TestReplaceCardHandlers` (bilah, lembar aksi, kode diktekan, kepala sekolah 403, peserta asing, tab Dokumen), dan `TestReplaceCardEvent`. Registry route ditambah 3 route.
+- **Harness visual:** halaman `ujian-dokumen` ditambahkan; layar pengawas 50 peserta dicek di HP 360 px.
+
 ## Kriteria selesai
-- [ ] Dari layar pengawas, kartu pengganti satu siswa bisa dicetak dalam ≤ 3 klik setelah siswa ditemukan
-- [ ] Siswa lain tidak terpengaruh (diuji)
-- [ ] "Cetak ulang semua" tidak lagi menjadi tombol pertama yang ditemukan untuk kasus satu siswa
-- [ ] Bantuan dan panduan pengawas memuat langkah kartu hilang
+- [x] Dari layar pengawas, kartu pengganti satu siswa bisa dicetak dalam ≤ 3 klik setelah siswa ditemukan (Kartu hilang? → pilih siswa → Cetak kartu pengganti → konfirmasi)
+- [x] Siswa lain tidak terpengaruh (diuji)
+- [x] "Cetak ulang semua" tidak lagi menjadi tombol pertama yang ditemukan untuk kasus satu siswa
+- [x] Bantuan dan panduan pengawas memuat langkah kartu hilang

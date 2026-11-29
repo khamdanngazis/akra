@@ -297,7 +297,7 @@ func proctorGuide(g *guideDoc, info GuideInfo) {
 	p.SetY(y)
 	g.bullets(g.m, actW,
 		"**Izinkan pindah perangkat:** HP mati, rusak, atau baterai habis. Peserta masuk lagi di perangkat lain dengan kode yang sama.",
-		"**Reset login (kode baru):** kartu hilang atau kode salah 5 kali. Diktekan kode baru; kartu lama tidak berlaku untuk sesi ini.",
+		"**Kartu hilang?** (samping kotak cari): pilih siswa, cetak kartu pengganti atau diktekan kode baru. Kartu siswa lain tetap berlaku.",
 	)
 	left := p.GetY()
 	p.SetY(y)

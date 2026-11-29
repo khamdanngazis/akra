@@ -247,7 +247,7 @@ func TestProctorMonitorAndActions(t *testing.T) {
 		t.Fatalf("minutes = %+v, %v", min, err)
 	}
 	joined := strings.Join(min.Incidents, "\n")
-	for _, want := range []string{"Menangis", "Kumpulkan paksa: Mencontek", "Reset login: Lupa kode", "Tutup sesi: Selesai lebih awal",
+	for _, want := range []string{"Menangis", "Kumpulkan paksa: Mencontek", "Kode baru: Lupa kode", "Tutup sesi: Selesai lebih awal",
 		"keluar halaman 3 kali", "dikumpulkan oleh pengawas"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("minutes lack %q:\n%s", want, joined)
