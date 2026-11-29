@@ -105,7 +105,7 @@
 {{else if eq .Tab "dokumen"}}
 <section class="card stack mt-4">
 <h2 class="card-title">Per sesi</h2>
-<p class="hint">Kartu berisi kode masuk dan baru bisa dicetak mulai H-3 sebelum sesi. Mencetak ulang membuat kode baru; kartu lama tidak berlaku lagi.</p>
+<p class="hint">Kartu berisi kode masuk dan baru bisa dicetak mulai H-3 sebelum sesi. <strong>Kartu satu siswa hilang atau tertinggal?</strong> Pakai <strong>Kartu pengganti satu siswa</strong>: hanya kode siswa itu yang diganti. Cetak ulang semua kartu mengganti kode semua peserta sesi, dan kartu yang sudah dibagikan tidak berlaku lagi.</p>
 {{if .DocSessions}}
 <div class="table-wrap"><table>
 <thead><tr><th>Sesi</th><th>Waktu ({{.Zone}})</th><th>Kartu</th><th>Dokumen</th></tr></thead>
@@ -115,10 +115,25 @@
 <td>{{.Title}}{{if ne .Kind "utama"}} <span class="badge">{{.KindLabel}}</span>{{end}}<span class="block text-sm text-slate-500">{{.Participants}} peserta</span></td>
 <td>{{.When}}</td>
 <td>{{if not $.CanWrite}}—{{else if .CardsOpen}}
-<form method="post" action="/ujian/paket/{{$.Exam.ID}}/kartu" class="stack">{{ csrfField }}<input type="hidden" name="session_id" value="{{.ID}}">
-{{if .Issued}}<label class="choice text-sm"><input type="checkbox" name="ulang" value="1"> Cetak ulang ({{.Issued}} kartu lama tidak berlaku)</label>{{end}}
+<div class="stack">
+{{if .Roster}}<details class="doc-replace">
+<summary class="btn btn-ghost btn-sm">Kartu pengganti satu siswa</summary>
+<form method="post" action="/ujian/paket/{{$.Exam.ID}}/kartu/peserta" class="stack mt-2" data-confirm="Kode lama siswa ini tidak berlaku lagi. Siswa lain tidak terpengaruh. Lanjutkan?">{{ csrfField }}<input type="hidden" name="session_id" value="{{.ID}}">
+<label class="sr-only" for="replace-{{.ID}}">Siswa</label>
+<select id="replace-{{.ID}}" name="peserta" required><option value="">Pilih siswa…</option>{{range .Roster}}<option value="{{.ID}}">{{.Name}}{{with .Number}} · {{.}}{{end}}</option>{{end}}</select>
+<button type="submit" class="btn btn-primary btn-sm">Kode baru + cetak</button></form>
+</details>{{end}}
+{{if .Issued}}<details class="doc-replace">
+<summary class="btn btn-ghost btn-sm">Cetak ulang semua kartu</summary>
+<form method="post" action="/ujian/paket/{{$.Exam.ID}}/kartu" class="stack mt-2" data-confirm="Cetak ulang SEMUA kartu sesi ini? {{.Issued}} kartu yang sudah dibagikan tidak berlaku lagi.">{{ csrfField }}<input type="hidden" name="session_id" value="{{.ID}}"><input type="hidden" name="ulang" value="1">
+<p class="alert alert-warning text-sm mb-0">Semua kartu yang sudah dibagikan tidak berlaku lagi. Untuk satu siswa, pakai Kartu pengganti satu siswa.</p>
 <label class="choice text-sm"><input type="checkbox" name="panduan" value="1"> Panduan peserta di balik kartu (cetak bolak-balik)</label>
-<button type="submit" class="btn btn-ghost btn-sm">{{if .Issued}}Cetak ulang kartu{{else}}Cetak kartu{{end}}</button></form>
+<button type="submit" class="btn btn-ghost btn-sm">Cetak ulang semua ({{.Issued}} kartu lama tidak berlaku)</button></form>
+</details>
+{{else}}<form method="post" action="/ujian/paket/{{$.Exam.ID}}/kartu" class="stack">{{ csrfField }}<input type="hidden" name="session_id" value="{{.ID}}">
+<label class="choice text-sm"><input type="checkbox" name="panduan" value="1"> Panduan peserta di balik kartu (cetak bolak-balik)</label>
+<button type="submit" class="btn btn-ghost btn-sm">Cetak kartu</button></form>{{end}}
+</div>
 {{else}}<span class="text-sm text-slate-500">Mulai {{.OpensAt}}</span>{{end}}</td>
 <td class="whitespace-nowrap"><a class="btn btn-ghost btn-sm" href="/ujian/paket/{{$.Exam.ID}}/daftar-hadir.pdf?sesi={{.ID}}">Daftar hadir</a>
 <a class="btn btn-ghost btn-sm" href="/ujian/paket/{{$.Exam.ID}}/berita-acara.pdf?sesi={{.ID}}">Berita acara</a></td>

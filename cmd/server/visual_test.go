@@ -355,6 +355,7 @@ func TestVisual(t *testing.T) {
 			t.Fatal(err)
 		}
 		save("ujian-detail", ab, "/ujian/paket/"+practice)
+		save("ujian-dokumen", ab, "/ujian/paket/"+practice+"?tab=dokumen")
 		save("ujian-pengawas", ab, "/ujian/sesi/"+sess+"/awasi")
 		// Ruang besar (T171): 50 peserta, dua sedang mengerjakan dan satu
 		// sedang keluar halaman, untuk memeriksa daftar berkelompok.

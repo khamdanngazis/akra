@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -22,6 +23,7 @@ func (h *Handler) examDocsRoutes(readers, writers chi.Router) {
 	readers.Get("/paket/{id}/daftar-hadir.pdf", h.examAttendancePDF)
 	readers.Get("/paket/{id}/berita-acara.pdf", h.examMinutesPDF)
 	writers.Post("/paket/{id}/kartu", h.examCards)
+	writers.Post("/paket/{id}/kartu/peserta", h.examReplaceCard)
 	writers.Get("/paket/{id}/naskah", h.examPaper)
 	writers.Get("/paket/{id}/kunci", h.examKey)
 	// Coba sebagai siswa (T170): mode coba, tidak menyimpan apa pun.
@@ -58,6 +60,10 @@ func (h *Handler) docsFail(w http.ResponseWriter, r *http.Request, back, op stri
 		h.flash(r, "Sebagian peserta sudah punya kartu. Centang konfirmasi untuk mencetak ulang: kode baru dibuat dan kartu lama tidak berlaku lagi.")
 	case errors.Is(err, ErrNoSessions):
 		h.flash(r, "Tidak ada sesi dengan peserta untuk dicetak.")
+	case errors.Is(err, ErrNotFound):
+		h.flash(r, "Peserta tidak ditemukan. Periksa NIS atau nomor peserta.")
+	case errors.Is(err, ErrSessionOver):
+		h.flash(r, "Semua sesi siswa ini sudah berakhir; kartu pengganti tidak diperlukan.")
 	default:
 		h.fail(w, r, op, err)
 		return
@@ -84,6 +90,65 @@ func (h *Handler) examCards(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.writePDF(w, r, "kartu-peserta-"+e.Name, func(b *bytes.Buffer) error { return WriteCardsPDFWith(b, lh, cards, now, true, cardOptions(r)) })
+}
+
+// examReplaceCard mencetak kartu pengganti satu siswa dari tab Dokumen
+// ujian (T173): kode baru hanya untuk siswa itu.
+func (h *Handler) examReplaceCard(w http.ResponseWriter, r *http.Request) {
+	_, sa, e, ok := h.examWrite(w, r)
+	if !ok {
+		return
+	}
+	now := time.Now()
+	sid := r.PostForm.Get("session_id")
+	// Sesi harus milik ujian ini.
+	var n int
+	if err := h.db.QueryRow(r.Context(), `SELECT count(*) FROM exam_sessions WHERE school_id = $1 AND exam_id = $2 AND id::text = $3`,
+		sa.SchoolID, e.ID, sid).Scan(&n); err != nil || n == 0 {
+		h.docsFail(w, r, examPath(e.ID)+"?tab=dokumen", "replace card", ErrNotFound)
+		return
+	}
+	card, err := ReplaceCard(r.Context(), h.db, h.issuer, sa, sid, r.PostForm.Get("peserta"), h.baseURL, now)
+	if err != nil {
+		h.docsFail(w, r, examPath(e.ID)+"?tab=dokumen", "replace card", err)
+		return
+	}
+	h.cardPDF(w, r, sa, card, now)
+}
+
+// eventReplaceCard mencetak kartu pengganti satu siswa agenda, dicari
+// dengan NIS, nomor pendaftaran, atau nomor peserta (T173).
+func (h *Handler) eventReplaceCard(w http.ResponseWriter, r *http.Request) {
+	sa, ev, ok := h.eventWrite(w, r)
+	if !ok {
+		return
+	}
+	now := time.Now()
+	back := eventPath(ev.ID) + "/dokumen"
+	pid, err := FindEventParticipant(r.Context(), h.db, sa.SchoolID, ev.ID, strings.TrimSpace(r.PostForm.Get("nis")), now)
+	if err != nil {
+		h.docsFail(w, r, back, "find event participant", err)
+		return
+	}
+	card, err := ReplaceCard(r.Context(), h.db, h.issuer, sa, "", pid, h.baseURL, now)
+	if err != nil {
+		h.docsFail(w, r, back, "replace card", err)
+		return
+	}
+	h.cardPDF(w, r, sa, card, now)
+}
+
+// cardPDF mengirim kartu pengganti satu siswa (T173) sebagai PDF.
+func (h *Handler) cardPDF(w http.ResponseWriter, r *http.Request, sa StaffActor, card Card, now time.Time) {
+	lh, err := LoadLetterhead(r.Context(), h.db, sa.SchoolID)
+	if err != nil {
+		h.fail(w, r, "letterhead", err)
+		return
+	}
+	h.logger.InfoContext(r.Context(), "replacement card printed", "school_id", sa.SchoolID)
+	h.writePDF(w, r, "kartu-pengganti-"+card.Name, func(b *bytes.Buffer) error {
+		return WriteCardsPDFWith(b, lh, []Card{card}, now, true, cardOptions(r))
+	})
 }
 
 func (h *Handler) sessionDocs(w http.ResponseWriter, r *http.Request, examID, eventID string) ([]SessionDoc, Letterhead, bool) {
@@ -289,6 +354,7 @@ type docSession struct {
 	Issued    int
 	CardsOpen bool
 	OpensAt   string
+	Roster    []ParticipantRow // untuk kartu pengganti satu siswa (T173)
 }
 
 // examDocSessions melengkapi sesi dengan status kartu.
@@ -298,6 +364,10 @@ func (h *Handler) examDocSessions(r *http.Request, sessions []sessionView, loc *
 		d := docSession{sessionView: s, CardsOpen: s.StartsAt.Sub(now) <= CardLead, OpensAt: clock.FormatDateTimeID(s.StartsAt.Add(-CardLead), loc)}
 		_ = h.db.QueryRow(r.Context(), `SELECT count(DISTINCT coalesce(student_id, applicant_id)) FROM student_credentials
 			WHERE exam_session_id = $1 AND revoked_at IS NULL`, s.ID).Scan(&d.Issued)
+		if d.CardsOpen && d.Issued > 0 && s.EndsAt.After(now) {
+			_, sa := h.staff(r)
+			d.Roster, _ = ListParticipants(r.Context(), h.db, sa.SchoolID, s.ID)
+		}
 		out = append(out, d)
 	}
 	return out
@@ -312,6 +382,7 @@ func (h *Handler) eventDocsRoutes(readers, writers chi.Router) {
 	readers.Get("/agenda/{id}/denah.pdf", h.eventSeatingPDF)
 	readers.Get("/agenda/{id}/pintu.pdf", h.eventDoorPDF)
 	writers.Post("/agenda/{id}/kartu", h.eventCards)
+	writers.Post("/agenda/{id}/kartu/peserta", h.eventReplaceCard)
 	writers.Post("/agenda/{id}/duduk", h.eventReseat)
 }
 

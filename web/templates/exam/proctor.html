@@ -87,10 +87,26 @@
 <a class="btn btn-ghost" href="/ujian/sesi/{{.S.ID}}/berita-acara.pdf">Unduh PDF</a>
 </section>
 {{end}}
+<div class="proctor-find">
 <div class="proctor-search" role="search">
 <label class="visually-hidden" for="proctor-q">Cari peserta</label>
-<input id="proctor-q" type="search" data-search-input placeholder="Cari nama, NIS, atau nomor kursi" autocomplete="off" enterkeyhint="search">
+<input id="proctor-q" type="search" data-search-input placeholder="Cari nama, NIS, kursi" autocomplete="off" enterkeyhint="search">
 <p class="hint mb-0" data-search-hint hidden>Tekan Enter untuk membuka aksi peserta ini.</p>
+</div>
+{{if and .CanWrite (not .Ended)}}<details class="menu-details proctor-lost" data-tour-step="6" data-tour-title="Kartu hilang" data-tour-text="Kartu siswa hilang atau tertinggal? Pilih siswanya, lalu cetak kartu pengganti atau diktekan kode baru. Siswa lain tidak terpengaruh.">
+<summary class="btn btn-ghost">Kartu hilang?</summary>
+<div class="menu-panel proctor-lost-panel stack">
+<form method="post" action="/ujian/sesi/{{.S.ID}}/awasi/kartu" class="stack" data-confirm="Kode lama siswa ini tidak berlaku lagi. Siswa lain tidak terpengaruh. Lanjutkan?">{{ csrfField }}
+<div class="field"><label for="lost-who">Siswa yang kartunya hilang atau tertinggal</label>
+<select id="lost-who" name="peserta" required><option value="">Pilih siswa…</option>
+{{range .Live.Rows}}<option value="{{.ParticipantID}}">{{.Name}}{{with .Number}} · {{.}}{{end}}</option>{{end}}</select></div>
+<input type="hidden" name="alasan" value="kartu hilang atau tertinggal">
+<button type="submit" name="aksi" value="kartu" class="btn btn-primary">Cetak kartu pengganti</button>
+<button type="submit" name="aksi" value="reset" class="btn btn-ghost">Kode baru saja (diktekan)</button>
+<p class="hint mb-0">Kartu pengganti berisi kode baru dan QR untuk semua sesi siswa ini yang belum selesai. Kartu lamanya tidak berlaku lagi; kartu siswa lain tetap berlaku.</p>
+</form>
+</div>
+</details>{{end}}
 </div>
 <div data-live>{{template "proctor_live" .}}</div>
 <p class="hint text-right mt-2" aria-live="off"><span data-updated>Diperbarui baru saja</span></p>
@@ -107,7 +123,8 @@
 <div class="proctor-sheet-actions">
 {{template "proctor_act" (dict "Aksi" "pindah" "Label" "Izinkan pindah perangkat" "Show" "notdone")}}
 {{template "proctor_act" (dict "Aksi" "buka" "Label" "Buka kunci" "Show" "locked")}}
-{{template "proctor_act" (dict "Aksi" "reset" "Label" "Reset login (kode baru)" "Show" "notdone")}}
+<form method="post" data-act data-show="notdone" data-confirm="Kode lama siswa ini tidak berlaku lagi. Siswa lain tidak terpengaruh. Lanjutkan?">{{ csrfField }}<input type="hidden" name="aksi" value="kartu"><input type="hidden" name="alasan" data-reason><button type="submit" class="btn btn-ghost w-full">Kartu hilang: cetak kartu pengganti</button></form>
+{{template "proctor_act" (dict "Aksi" "reset" "Label" "Kode baru saja (diktekan)" "Show" "notdone")}}
 {{template "proctor_act" (dict "Aksi" "jeda" "Label" "Jeda" "Show" "running-unpaused")}}
 {{template "proctor_act" (dict "Aksi" "lanjut" "Label" "Lanjutkan" "Show" "paused")}}
 <form method="post" class="proctor-inline" data-act data-show="notdone">{{ csrfField }}<input type="hidden" name="aksi" value="waktu"><input type="hidden" name="alasan" data-reason>
@@ -147,7 +164,7 @@
 <button type="button" class="proctor-count" data-filter="selesai" aria-pressed="false"><strong>{{index $l.Counts "selesai"}}</strong><span>Selesai</span></button>
 </div>
 </div>
-<div class="proctor-groups" data-list data-tour-step="2" data-tour-title="Arti warna" data-tour-text="Peserta dikelompokkan: Perlu perhatian di paling atas (keluar halaman, terkunci, offline, minta pindah perangkat), lalu mengerjakan, belum mulai, dan selesai (dilipat). Ketuk nama untuk izinkan pindah perangkat, buka kunci, reset login, atau tambah waktu.">
+<div class="proctor-groups" data-list data-tour-step="2" data-tour-title="Arti warna" data-tour-text="Peserta dikelompokkan: Perlu perhatian di paling atas (keluar halaman, terkunci, offline, minta pindah perangkat), lalu mengerjakan, belum mulai, dan selesai (dilipat). Ketuk nama untuk izinkan pindah perangkat, buka kunci, kartu hilang (kode baru), atau tambah waktu.">
 {{range $l.Groups}}
 <section class="proctor-group{{if eq .Key "perhatian"}} is-alert{{end}}" data-group="{{.Key}}">
 {{if .Folded}}<details class="proctor-fold" data-fold="{{.Key}}"><summary class="proctor-group-title">{{.Title}} <span class="proctor-group-n">{{len .Rows}}</span></summary>

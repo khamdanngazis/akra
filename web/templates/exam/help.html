@@ -24,13 +24,22 @@
 </section>
 
 <section class="stack mt-4 help-faq" aria-label="Pemecahan masalah">
-<details class="card" open>
+<details class="card" open id="kartu-hilang">
+<summary class="font-semibold">Kartu peserta hilang atau tertinggal</summary>
+<ol class="stack mt-3">
+<li>Di layar pengawas, tekan <strong>Kartu hilang?</strong> di samping kotak cari, lalu pilih siswanya. (Atau ketuk nama siswa → <strong>Kartu hilang: cetak kartu pengganti</strong>.)</li>
+<li><strong>Cetak kartu pengganti</strong>: kartu PDF berisi kode baru dan QR, bertanda "Kartu pengganti". Tidak ada printer? Pilih <strong>Kode baru saja (diktekan)</strong>, lalu diktekan kodenya.</li>
+<li>Hanya kode siswa itu yang berubah; kartu lamanya tidak berlaku lagi. <strong>Kartu siswa lain tetap berlaku.</strong></li>
+<li>Sebelum hari ujian: admin atau pengelola ujian mencetaknya dari tab <strong>Dokumen</strong> ujian atau agenda → <strong>Kartu pengganti satu siswa</strong>. Jangan pakai <strong>Cetak ulang semua kartu</strong>: semua kartu yang sudah dibagikan ikut tidak berlaku.</li>
+</ol>
+</details>
+<details class="card">
 <summary class="font-semibold">Peserta tidak bisa masuk</summary>
 <ol class="stack mt-3">
 <li>Pastikan peserta membuka alamat <strong>/u/{{.Code}}</strong> (atau memindai QR di kartu) dan mengetik NIS/nomor pendaftaran serta kode kartu dengan benar.</li>
 <li>Kode hanya berlaku pada jadwal sesinya. Di luar jadwal, peserta melihat pesan kapan ujian dibuka.</li>
 <li><strong>"Kode sudah dipakai di perangkat lain"</strong>: layar pengawas → nama peserta → <strong>Izinkan pindah perangkat</strong>.</li>
-<li><strong>Kartu hilang, kode salah 5 kali, atau terkunci</strong>: layar pengawas → nama peserta → <strong>Reset login (kode baru)</strong>, lalu diktekan kodenya.</li>
+<li><strong>Kode salah 5 kali atau lupa kode</strong>: layar pengawas → nama peserta → <strong>Kode baru saja (diktekan)</strong>, lalu diktekan kodenya. Kartu hilang: lihat bagian di atas.</li>
 <li>Semua peserta di satu ruang gagal: biasanya jaringan. Buka <a href="/u/cek" target="_blank" rel="noopener">/u/cek</a> di satu perangkat untuk cek koneksi.</li>
 </ol>
 </details>

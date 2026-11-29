@@ -572,6 +572,10 @@ var Routes = []Route{
 		Requests: post(func(o *School) string { return "/ujian/paket/" + o.ExamID + "/kartu" }, func(o *School) url.Values {
 			return url.Values{"session_id": {o.ExamSessionID}}
 		})},
+	{Method: "POST", Pattern: "/ujian/paket/{id}/kartu/peserta", Module: "exam", Kind: KindByID, Roles: examWriters,
+		Requests: post(func(o *School) string { return "/ujian/paket/" + o.ExamID + "/kartu/peserta" }, func(o *School) url.Values {
+			return url.Values{"session_id": {o.ExamSessionID}}
+		})},
 	{Method: "GET", Pattern: "/ujian/paket/{id}/naskah", Module: "exam", Kind: KindByID, Roles: examWriters,
 		Requests: paths(func(o *School) []string { return []string{"/ujian/paket/" + o.ExamID + "/naskah?paket=A"} })},
 	{Method: "GET", Pattern: "/ujian/paket/{id}/kunci", Module: "exam", Kind: KindByID, Roles: examWriters,
@@ -615,6 +619,11 @@ var Routes = []Route{
 	{Method: "POST", Pattern: "/ujian/sesi/{sid}/awasi/peserta/{pid}", Module: "exam", Kind: KindByID, Roles: examStaff, ControlRoles: adminTU,
 		Requests: post(func(o *School) string { return "/ujian/sesi/" + o.ExamSessionID + "/awasi/peserta/" + o.ExamSessionID },
 			func(*School) url.Values { return url.Values{"aksi": {"catat"}, "catatan": {"Uji lintas sekolah"}} })},
+	{Method: "POST", Pattern: "/ujian/sesi/{sid}/awasi/kartu", Module: "exam", Kind: KindByID, Roles: examStaff, ControlRoles: adminTU,
+		Requests: post(func(o *School) string { return "/ujian/sesi/" + o.ExamSessionID + "/awasi/kartu" },
+			func(o *School) url.Values {
+				return url.Values{"aksi": {"catat"}, "catatan": {"Uji lintas sekolah"}, "peserta": {o.ExamSessionID}}
+			})},
 	{Method: "POST", Pattern: "/ujian/sesi/{sid}/berita-acara", Module: "exam", Kind: KindByID, Roles: examStaff, ControlRoles: adminTU,
 		Requests: post(func(o *School) string { return "/ujian/sesi/" + o.ExamSessionID + "/berita-acara" },
 			func(*School) url.Values { return url.Values{"catatan": {"x"}, "sandi": {"salah"}} })},
@@ -783,6 +792,8 @@ var Routes = []Route{
 		})},
 	{Method: "POST", Pattern: "/ujian/agenda/{id}/kartu", Module: "exam", Kind: KindByID, Roles: adminTU,
 		Requests: post(func(o *School) string { return "/ujian/agenda/" + o.ExamEventID + "/kartu" }, nil)},
+	{Method: "POST", Pattern: "/ujian/agenda/{id}/kartu/peserta", Module: "exam", Kind: KindByID, Roles: adminTU,
+		Requests: post(func(o *School) string { return "/ujian/agenda/" + o.ExamEventID + "/kartu/peserta" }, nil)},
 	{Method: "POST", Pattern: "/ujian/agenda/{id}/duduk", Module: "exam", Kind: KindByID, Roles: adminTU,
 		Requests: post(func(o *School) string { return "/ujian/agenda/" + o.ExamEventID + "/duduk" }, func(*School) url.Values {
 			return url.Values{"selang": {"1"}}

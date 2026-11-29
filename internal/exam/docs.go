@@ -74,6 +74,7 @@ type Card struct {
 	Lines      []string // jadwal
 	Code       string
 	LoginURL   string
+	Replaced   string // kartu pengganti: waktu cetak, mis. "29/11 09.15" (T173)
 }
 
 // cardOwner adalah satu peserta beserta sesi-sesinya di cakupan kartu.
@@ -96,6 +97,7 @@ type CardScope struct {
 	EventID   string // kartu PTS/PAS: semua sesi agenda peserta
 	RoomID    string // opsional (agenda): peserta satu ruang
 	ClassID   string // opsional (agenda): peserta satu kelas
+	Owner     Owner  // opsional: satu siswa atau pendaftar (kartu pengganti, T173)
 }
 
 // loadCardOwners mengumpulkan peserta di cakupan beserta sesi dan baris
@@ -123,6 +125,11 @@ func loadCardOwners(ctx context.Context, q database.DBTX, schoolID string, sc Ca
 		}
 	default:
 		return nil, ErrNoSessions
+	}
+	if database.IsUUID(sc.Owner.StudentID) {
+		add("p.student_id = ?", sc.Owner.StudentID)
+	} else if database.IsUUID(sc.Owner.ApplicantID) {
+		add("p.applicant_id = ?", sc.Owner.ApplicantID)
 	}
 	rows, err := q.Query(ctx, `
 		SELECT x.id, x.starts_at, x.ends_at, coalesce(p.student_id::text, ''), coalesce(p.applicant_id::text, ''),

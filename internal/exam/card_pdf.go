@@ -97,7 +97,11 @@ func WriteCardsPDFWith(w io.Writer, lh Letterhead, cards []Card, printedAt time.
 		pdf.SetXY(x, y)
 		pdf.CellFormat(textW, 4, fitText(pdf, tr, lh.School, textW), "", 2, "L", false, 0, "")
 		pdf.SetFont("Helvetica", "", 7)
-		pdf.CellFormat(textW, 3.5, fitText(pdf, tr, "KARTU PESERTA · "+c.Title, textW), "", 2, "L", false, 0, "")
+		head := "KARTU PESERTA · " + c.Title
+		if c.Replaced != "" {
+			head = "KARTU PENGGANTI · " + c.Replaced + " · " + c.Title
+		}
+		pdf.CellFormat(textW, 3.5, fitText(pdf, tr, head, textW), "", 2, "L", false, 0, "")
 		pdf.Ln(1)
 		pdf.SetX(x)
 		pdf.SetFont("Helvetica", "B", 10)
