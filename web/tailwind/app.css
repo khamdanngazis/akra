@@ -3270,7 +3270,24 @@
 
 /* Layar pengawas (T143): HP lebih dulu. */
 @layer components {
-  .proctor { @apply mx-auto grid max-w-3xl grid-cols-1 gap-3; }
+  .proctor { @apply mx-auto grid max-w-3xl grid-cols-1 gap-3 md:max-w-none; }
+  /* Dua kolom mulai tablet (T175): panel kiri tetap (cari, saring, aksi
+     sesi), daftar siswa di kanan. HP tetap satu kolom; Aksi sesi di bilah. */
+  .proctor-layout { @apply grid gap-3 md:grid-cols-[16rem_minmax(0,1fr)] md:items-start md:gap-5 xl:grid-cols-[20rem_minmax(0,1fr)]; }
+  .proctor-side { @apply grid min-w-0 gap-3 md:sticky md:top-36 md:max-h-[calc(100vh-10rem)] md:overflow-y-auto md:rounded-xl md:border md:border-slate-200 md:bg-white md:p-3; }
+  .proctor-side-label { @apply m-0 text-xs font-semibold uppercase tracking-wide text-slate-600 max-md:sr-only; }
+  .proctor-side .proctor-counts { @apply mt-0 md:grid-cols-2 xl:grid-cols-3; }
+  .proctor-side .proctor-count { @apply md:min-h-14; }
+  .proctor-side .proctor-count strong { @apply md:text-xl; }
+  .proctor-side-actions { @apply hidden gap-2 border-t border-slate-200 pt-3 md:grid; }
+  .proctor-side-actions .proctor-actions { @apply sm:grid-cols-1; }
+  .proctor-side-actions .proctor-inline { @apply grid grid-cols-1; }
+  .proctor-side-actions label { @apply text-sm; }
+  .proctor-close { @apply mt-1 border-t border-slate-200 pt-3; }
+  .proctor-bar-menu { @apply md:hidden; }
+  .proctor-main { @apply min-w-0; }
+  /* Daftar dua kolom di layar lebar (kelompok selain Perlu perhatian). */
+  .proctor-group:not(.is-alert) .proctor-list { @apply 2xl:grid-cols-2; }
   /* Bilah atas tetap (T171): ruang, status, Aksi sesi, Bantuan. */
   .proctor-bar { @apply sticky top-16 z-20 -mx-4 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border; }
   .proctor-bar-main { @apply grid flex-1 gap-0.5; }
@@ -3280,13 +3297,8 @@
   .proctor-bar-status .badge { @apply py-0; }
   .proctor-bar-actions { @apply flex flex-none items-center gap-2; }
   /* Cari peserta di layar pengawas (T172): di luar bagian yang diperbarui. */
-  .proctor-find { @apply mt-3 flex items-start gap-2; }
-  .proctor-search { @apply grid min-w-0 flex-1 gap-1 sm:max-w-md; }
+  .proctor-search { @apply grid min-w-0 gap-1; }
   .proctor-search input { @apply w-full; }
-  /* Kartu hilang (T173): di samping kotak cari. */
-  .proctor-lost { @apply flex-none; }
-  .proctor-lost > summary { @apply min-h-10 px-3; }
-  .proctor-lost-panel { @apply right-0 w-[min(22rem,calc(100vw-2rem))]; }
   .proctor-bar-actions > .menu-details > summary { @apply max-sm:min-h-10 max-sm:px-3; }
   /* Status sesi sudah di bilah atas: baris di atas kotak jumlah disembunyikan. */
   .has-bar-status .proctor-sticky .proctor-status { display: none; }
@@ -3308,7 +3320,7 @@
   .proctor-count.is-warn strong { @apply text-amber-700; }
   .proctor-count.is-alert strong { @apply text-red-700; }
   /* Daftar berkelompok dan ringkas (T171). */
-  .proctor-groups { @apply mt-3 grid gap-4; }
+  .proctor-groups { @apply mt-3 grid gap-4 md:mt-0; }
   .proctor-group[hidden] { display: none; }
   .proctor-group-title { @apply m-0 flex items-center gap-2 text-sm font-semibold text-slate-700; }
   .proctor-group.is-alert .proctor-group-title { @apply text-red-700; }
@@ -3319,7 +3331,12 @@
   .proctor-fold > summary::after { content: "▾"; @apply text-slate-400; }
   .proctor-fold[open] > summary::after { content: "▴"; }
   .proctor-list { @apply mt-2 grid list-none gap-1.5 p-0; }
+  .proctor-row { @apply flex min-w-0 items-stretch gap-1.5; }
   .proctor-row[hidden] { display: none; }
+  .proctor-row > .proctor-row-btn { @apply min-w-0 flex-1; }
+  /* Cetak kartu pengganti per baris (T175). */
+  .proctor-print { @apply flex flex-none; }
+  .proctor-print .btn { @apply h-full min-h-11 w-16 flex-col gap-0.5 px-1 text-[11px] leading-tight whitespace-normal sm:w-auto sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-sm sm:whitespace-nowrap; }
   .proctor-row-btn { @apply flex w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-start; min-height: 2.75rem; }
   .proctor-row-btn:disabled { @apply cursor-default; }
   .proctor-row.is-alert .proctor-row-btn { @apply border-red-300 bg-red-50; }

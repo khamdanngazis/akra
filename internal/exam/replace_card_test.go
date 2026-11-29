@@ -70,10 +70,20 @@ func TestReplaceCardHandlers(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Layar pengawas: tombol Kartu hilang di samping kotak cari.
+	// Layar pengawas (T175): tombol Cetak kartu di setiap baris, juga di
+	// data pembaruan; panel kiri berisi cari, jumlah, dan aksi sesi.
+	rowForm := `action="` + page + `/peserta/` + pid + `"`
 	body := e.staffDo(http.MethodGet, page, proctor, nil).Body.String()
-	if !strings.Contains(body, "Kartu hilang?") || !strings.Contains(body, `action="`+page+`/kartu"`) || strings.Contains(body, "Reset login") {
-		t.Error("proctor page has no lost card button")
+	if !strings.Contains(body, rowForm) || !strings.Contains(body, "Cetak kartu</span>") || strings.Contains(body, "Kartu hilang?") ||
+		!strings.Contains(body, "proctor-side-actions") || !strings.Contains(body, "data-counts") {
+		t.Error("proctor page has no per-row Cetak kartu or side panel")
+	}
+	if data := e.staffDo(http.MethodGet, page+"/data", proctor, nil).Body.String(); !strings.Contains(data, rowForm) || !strings.Contains(data, "data-counts-src") {
+		t.Error("live data has no per-row Cetak kartu or counts")
+	}
+	// Kepala sekolah hanya melihat: tanpa tombol, aksi ditolak.
+	if body := e.staffDo(http.MethodGet, page, e.a.Principal, nil).Body.String(); strings.Contains(body, "Cetak kartu</span>") {
+		t.Error("read-only viewer sees Cetak kartu")
 	}
 	pdf := func(rec interface {
 		Result() *http.Response
@@ -81,23 +91,14 @@ func TestReplaceCardHandlers(t *testing.T) {
 		res := rec.Result()
 		return res.StatusCode == http.StatusOK && res.Header.Get("Content-Type") == "application/pdf"
 	}
-	if rec := e.staffDo(http.MethodPost, page+"/kartu", proctor, url.Values{"aksi": {"kartu"}, "peserta": {pid}}); !pdf(rec) {
-		t.Errorf("bar replacement card = %d %s", rec.Code, rec.Header().Get("Content-Type"))
-	}
 	if rec := e.staffDo(http.MethodPost, page+"/peserta/"+pid, proctor, url.Values{"aksi": {"kartu"}}); !pdf(rec) {
-		t.Errorf("sheet replacement card = %d", rec.Code)
+		t.Errorf("row replacement card = %d", rec.Code)
 	}
-	// Bilah: kode baru saja (diktekan) memakai form yang sama.
-	if rec := e.staffDo(http.MethodPost, page+"/kartu", proctor, url.Values{"aksi": {"reset"}, "peserta": {pid}}); rec.Code != http.StatusOK ||
-		!strings.Contains(rec.Body.String(), `aria-label="Kode baru"`) {
-		t.Errorf("bar dictate code = %d", rec.Code)
-	}
-	// Kepala sekolah hanya melihat.
-	if rec := e.staffDo(http.MethodPost, page+"/kartu", e.a.Principal, url.Values{"aksi": {"kartu"}, "peserta": {pid}}); rec.Code != http.StatusForbidden {
+	if rec := e.staffDo(http.MethodPost, page+"/peserta/"+pid, e.a.Principal, url.Values{"aksi": {"kartu"}}); rec.Code != http.StatusForbidden {
 		t.Errorf("principal = %d", rec.Code)
 	}
 	// Peserta sesi sekolah lain: pesan, bukan PDF.
-	if rec := e.staffDo(http.MethodPost, page+"/kartu", proctor, url.Values{"aksi": {"kartu"}, "peserta": {e.b.ExamSessionID}}); rec.Code != http.StatusSeeOther {
+	if rec := e.staffDo(http.MethodPost, page+"/peserta/"+e.b.ExamSessionID, proctor, url.Values{"aksi": {"kartu"}}); rec.Code != http.StatusSeeOther {
 		t.Errorf("foreign participant = %d", rec.Code)
 	}
 

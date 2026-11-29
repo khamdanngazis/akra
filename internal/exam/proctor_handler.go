@@ -32,8 +32,6 @@ func (h *Handler) proctorRoutes(r chi.Router) {
 		r.Get("/sesi/{sid}/berita-acara.pdf", h.proctorMinutesPDF)
 		r.Post("/sesi/{sid}/awasi/aksi", h.proctorSessionAction)
 		r.Post("/sesi/{sid}/awasi/peserta/{pid}", h.proctorParticipantAction)
-		// Kartu hilang (T173) dari bilah layar pengawas: peserta dipilih di form.
-		r.Post("/sesi/{sid}/awasi/kartu", h.proctorParticipantAction)
 		r.Post("/sesi/{sid}/berita-acara", h.proctorSign)
 	})
 }
@@ -408,9 +406,6 @@ func (h *Handler) proctorParticipantAction(w http.ResponseWriter, r *http.Reques
 	ctx, now := r.Context(), time.Now()
 	f := r.PostForm
 	pid := chi.URLParam(r, "pid")
-	if pid == "" {
-		pid = f.Get("peserta")
-	}
 	var name string
 	if err := h.db.QueryRow(ctx, `SELECT coalesce(s.full_name, a.full_name, '') FROM exam_session_participants p
 		LEFT JOIN students s ON s.id = p.student_id LEFT JOIN applicants a ON a.id = p.applicant_id
