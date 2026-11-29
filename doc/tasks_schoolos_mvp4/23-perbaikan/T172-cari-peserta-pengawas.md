@@ -24,7 +24,22 @@ Layar pengawas hanya punya saringan per status. Untuk menemukan satu siswa, misa
 3. Pusat kendali: endpoint ringan `GET /ujian/agenda/{id}/kendali/cari?q=` (maks. 20 hasil, sekolah sendiri), atau saringan di halaman bila datanya sudah ada.
 4. Uji: pencarian nama sebagian dan NIS, dan pencarian bertahan setelah pembaruan.
 
+## Catatan implementasi
+- **Layar pengawas:**
+  - kotak **Cari peserta** tepat di bawah bilah atas, di luar bagian yang diperbarui, jadi isinya tidak hilang saat data diperbarui (bilah atas di HP sudah penuh oleh judul dan dua menu);
+  - setiap baris membawa `data-search` (nama, nomor peserta/NIS, "kursi N");
+  - saringan di browser: huruf kecil, tanda baca jadi spasi, setiap kata yang diketik harus ada; digabung dengan saringan status;
+  - kelompok kosong disembunyikan dan kelompok Selesai yang dilipat terbuka bila berisi hasil;
+  - Enter dengan tepat satu hasil membuka lembar aksinya (petunjuk muncul di bawah kotak); Esc mengosongkan;
+  - `?cari=` di alamat mengisi kotak cari (dipakai tautan dari pusat kendali).
+- **Pusat kendali:**
+  - tidak perlu endpoint baru: daftar peserta sesi yang belum selesai hari ini sudah dimuat untuk form pindah (`LoadMoveOptions`), kini dimuat juga untuk yang hanya melihat;
+  - hasil "Nama · nomor · ruang" (paling banyak 8, dengan jumlah yang cocok) menaut ke layar pengawas ruangnya dengan `?cari=nomor`;
+  - status peserta tidak ditampilkan di hasil; terlihat setelah layar pengawas terbuka.
+- **Uji:** `TestParticipantSearch` (kotak cari di luar bagian yang diperbarui, `data-search` di halaman dan data pembaruan) dan `TestControlSearch` (admin dan kepala sekolah melihat daftar dan tautannya).
+- **Belum dilakukan:** uji perilaku saringan di browser sungguhan selain pemeriksaan di harness visual.
+
 ## Kriteria selesai
-- [ ] Siswa di ruang 50 peserta ditemukan dengan mengetik 3 huruf nama atau 4 digit NIS
-- [ ] Enter pada hasil tunggal membuka lembar aksi
-- [ ] Pencarian tidak hilang saat data diperbarui
+- [x] Siswa di ruang 50 peserta ditemukan dengan mengetik 3 huruf nama atau 4 digit NIS
+- [x] Enter pada hasil tunggal membuka lembar aksi
+- [x] Pencarian tidak hilang saat data diperbarui

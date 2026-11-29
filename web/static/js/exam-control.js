@@ -113,4 +113,37 @@
     who.addEventListener("change", filterTargets);
     filterTargets();
   }
+
+  // ---- Cari peserta (T172): saring daftar peserta hari ini di browser,
+  // tampilkan paling banyak 8 hasil dengan ruangnya. ----
+  var find = root.querySelector("[data-find]");
+  if (find) {
+    var input = find.querySelector("[data-find-input]");
+    var hint = find.querySelector("[data-find-hint]");
+    var items = find.querySelectorAll("[data-find-results] li");
+    var norm = function (s) { return (s || "").toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g, " ").trim(); };
+    var max = 8;
+    var run = function () {
+      var ts = norm(input.value).split(" ").filter(Boolean);
+      var n = 0;
+      items.forEach(function (li) {
+        var text = " " + norm(li.getAttribute("data-search")) + " ";
+        var on = ts.length > 0 && ts.every(function (t) { return text.indexOf(t) >= 0; });
+        if (on) n++;
+        li.hidden = !on || n > max;
+      });
+      if (!ts.length) hint.textContent = "Temukan ruang peserta, lalu buka layar pengawasnya.";
+      else if (!n) hint.textContent = "Tidak ada peserta yang cocok di sesi hari ini.";
+      else if (n > max) hint.textContent = n + " peserta cocok; " + max + " pertama ditampilkan. Ketik lebih lengkap.";
+      else hint.textContent = n === 1 ? "1 peserta cocok. Tekan Enter untuk membuka layar pengawasnya." : n + " peserta cocok.";
+    };
+    input.addEventListener("input", run);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { input.value = ""; run(); return; }
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      var shown = find.querySelectorAll("[data-find-results] li:not([hidden]) a");
+      if (shown.length === 1) window.location.href = shown[0].href;
+    });
+  }
 })();

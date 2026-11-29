@@ -623,12 +623,16 @@ type MoveTarget struct {
 	Label     string
 }
 
-// ControlParticipant adalah peserta untuk pilihan pindah.
+// ControlParticipant adalah peserta untuk pilihan pindah dan pencarian
+// peserta di pusat kendali (T172).
 type ControlParticipant struct {
 	ID        string
 	SessionID string
 	ExamID    string
 	Label     string // nomor · nama · ruang
+	Number    string // nomor peserta atau NIS
+	Name      string
+	Room      string
 }
 
 // LoadMoveOptions mengembalikan peserta sesi-sesi yang belum selesai dan
@@ -660,9 +664,9 @@ func LoadMoveOptions(ctx context.Context, q database.DBTX, schoolID string, sess
 	}
 	ps, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (ControlParticipant, error) {
 		var p ControlParticipant
-		var no, name string
-		err := r.Scan(&p.ID, &p.SessionID, &p.ExamID, &no, &name)
-		p.Label = strings.TrimSpace(no+" "+name) + " · " + room[p.SessionID]
+		err := r.Scan(&p.ID, &p.SessionID, &p.ExamID, &p.Number, &p.Name)
+		p.Room = room[p.SessionID]
+		p.Label = strings.TrimSpace(p.Number+" "+p.Name) + " · " + p.Room
 		return p, err
 	})
 	if err != nil {

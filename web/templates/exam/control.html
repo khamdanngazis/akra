@@ -53,6 +53,14 @@
 {{if not .Today}}<p class="alert alert-info">Agenda ini tidak berlangsung hari ini ({{.Event.DatesLabel}}). Kartu ruang tampil pada hari ujian.</p>{{end}}
 {{if not .CanWrite}}<p class="alert alert-info">Anda hanya bisa melihat. Aksi tersedia untuk koordinator ujian dan admin TU.</p>{{end}}
 
+{{if .Participants}}<section class="control-search" role="search" aria-label="Cari peserta" data-find>
+<label class="text-sm font-semibold" for="control-q">Cari peserta</label>
+<input id="control-q" type="search" data-find-input placeholder="Nama, NIS, atau nomor peserta" autocomplete="off" enterkeyhint="search" aria-describedby="control-q-hint">
+<p class="hint mb-0" id="control-q-hint" data-find-hint>Temukan ruang peserta, lalu buka layar pengawasnya.</p>
+<ul class="control-find" data-find-results>
+{{range .Participants}}<li data-search="{{.Name}} {{.Number}}" hidden><a href="/ujian/sesi/{{.SessionID}}/awasi?cari={{or .Number .Name}}"><strong>{{.Name}}</strong> <span class="muted text-sm">{{.Number}}</span></a> <span class="badge">{{.Room}}</span></li>{{end}}
+</ul>
+</section>{{end}}
 <div data-live>{{template "control_live" .}}</div>
 <p class="hint text-right mt-2" aria-live="off"><span data-updated>Diperbarui baru saja</span></p>
 

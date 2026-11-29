@@ -69,23 +69,52 @@
     var sum = e.target.closest && e.target.closest("[data-fold] > summary");
     if (sum) unfolded[sum.parentElement.getAttribute("data-fold")] = !sum.parentElement.open;
   });
+  // ---- Cari peserta (T172): nama, NIS/nomor, atau nomor kursi; digabung
+  // dengan saringan status. Kotak cari di luar bagian yang diperbarui,
+  // jadi pencarian tetap saat data diperbarui. ----
+  var searchInput = root.querySelector("[data-search-input]");
+  var searchHint = root.querySelector("[data-search-hint]");
+  function norm(s) { return (s || "").toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g, " ").trim(); }
+  function terms() { return norm(searchInput ? searchInput.value : "").split(" ").filter(Boolean); }
+  function matches(row, ts) {
+    if (!ts.length) return true;
+    var text = " " + norm(row.getAttribute("data-search")) + " ";
+    return ts.every(function (t) { return text.indexOf(t) >= 0; });
+  }
   function applyFilter() {
     var shown = 0;
+    var ts = terms();
     live.querySelectorAll("[data-row]").forEach(function (row) {
-      var on = !filter || (" " + row.getAttribute("data-filters") + " ").indexOf(" " + filter + " ") >= 0;
+      var on = (!filter || (" " + row.getAttribute("data-filters") + " ").indexOf(" " + filter + " ") >= 0) && matches(row, ts);
       row.hidden = !on;
       if (on) shown++;
     });
+    if (searchHint) searchHint.hidden = !(ts.length && shown === 1 && live.querySelector("[data-row]:not([hidden]) [data-open]"));
     live.querySelectorAll("[data-group]").forEach(function (g) {
       g.hidden = !g.querySelector("[data-row]:not([hidden])");
     });
     live.querySelectorAll("[data-fold]").forEach(function (f) {
       var key = f.getAttribute("data-fold");
-      f.open = filter === key || !!unfolded[key];
+      // Hasil cari di kelompok yang dilipat ikut terlihat.
+      f.open = filter === key || !!unfolded[key] || (ts.length > 0 && !!f.querySelector("[data-row]:not([hidden])"));
     });
     live.querySelectorAll("[data-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filter") === filter ? "true" : "false"); });
     var empty = live.querySelector("[data-empty]");
     if (empty) empty.hidden = shown > 0 || live.querySelectorAll("[data-row]").length === 0;
+  }
+  if (searchInput) {
+    searchInput.addEventListener("input", applyFilter);
+    searchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { searchInput.value = ""; applyFilter(); return; }
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      var rows = live.querySelectorAll("[data-row]:not([hidden])");
+      var btn = rows.length === 1 && rows[0].querySelector("[data-open]");
+      if (btn) openSheet(btn);
+    });
+    // Dari pusat kendali: ?cari=<nomor> langsung menyaring peserta itu.
+    var q = new URLSearchParams(window.location.search).get("cari");
+    if (q) { searchInput.value = q; applyFilter(); }
   }
   live.addEventListener("click", function (e) {
     var b = e.target.closest("[data-filter]");

@@ -129,11 +129,13 @@ func (h *Handler) controlPage(w http.ResponseWriter, r *http.Request) {
 		t := v.Recap.Unsigned[i].StartsAt.In(loc)
 		v.Recap.Unsigned[i].When = dayNames[t.Weekday()] + " " + clock.FormatDateID(t) + " " + t.Format("15.04")
 	}
+	// Peserta dimuat untuk semua yang membuka pusat kendali: dipakai kotak
+	// cari peserta (T172) dan, bagi yang bisa mengubah, form pindah.
+	if v.Participants, v.Targets, err = LoadMoveOptions(ctx, h.db, sa.SchoolID, sessions, now); err != nil {
+		h.fail(w, r, "move options", err)
+		return
+	}
 	if v.CanWrite {
-		if v.Participants, v.Targets, err = LoadMoveOptions(ctx, h.db, sa.SchoolID, sessions, now); err != nil {
-			h.fail(w, r, "move options", err)
-			return
-		}
 		ts, err := rosterTeachers(ctx, h.db, ev)
 		if err != nil {
 			h.fail(w, r, "roster teachers", err)
