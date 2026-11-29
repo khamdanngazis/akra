@@ -130,13 +130,13 @@
 </div>
 <ul class="proctor-list" data-list data-tour-step="2" data-tour-title="Arti warna" data-tour-text="Titik abu-abu: belum mulai. Hijau: mengerjakan. Kuning: offline. Biru: selesai. Baris merah: perlu perhatian, mis. keluar halaman atau terkunci. Ketuk nama untuk izinkan pindah perangkat, buka kunci, reset login, atau tambah waktu.">
 {{range $l.Rows}}
-<li class="proctor-row{{if .NeedsAttention}} is-alert{{end}}" data-row data-filters="{{.Filters}}" data-pid="{{.ParticipantID}}" data-event="{{.LastEvent}}">
+<li class="proctor-row{{if .NeedsAttention}} is-alert{{end}}" data-row data-filters="{{.Filters}}" data-pid="{{.ParticipantID}}" data-event="{{.LastEvent}}" data-away="{{.AwayMillis}}">
 <button type="button" class="proctor-row-btn"{{if $l.CanWrite}} data-open{{else}} disabled{{end}} data-name="{{.Name}}" data-state="{{.State}}"
  data-locked="{{.Locked}}" data-paused="{{.Paused}}" data-status="{{if .NeedsAttention}}{{range $i, $a := .Attention}}{{if $i}} · {{end}}{{$a}}{{end}}{{else if eq .State "belum"}}Belum mulai{{else if eq .State "mengerjakan"}}Mengerjakan{{if .Paused}} (dijeda){{end}}{{else if eq .State "offline"}}Offline{{else}}Selesai{{end}}">
 <span class="proctor-row-main">
 <span class="proctor-name">{{.Name}}</span>
 <span class="proctor-meta">{{with .Number}}{{.}} · {{end}}{{if eq .State "belum"}}{{if .LoggedIn}}Sudah login, belum mulai{{else}}Belum login{{end}}{{else}}{{.Answered}}/{{.Questions}} terjawab{{with .Left}} · sisa {{.}}{{end}}{{end}}{{if .Leaves}} · keluar {{.Leaves}}×{{end}}</span>
-{{if .Attention}}<span class="proctor-tags">{{range .Attention}}<span class="badge badge-danger">{{.}}</span>{{end}}{{with .Seen}}<span class="text-xs muted">terakhir {{.}}</span>{{end}}</span>{{end}}
+{{if .Attention}}<span class="proctor-tags">{{range .Attention}}<span class="badge badge-danger">{{.}}</span>{{end}}{{with .AwayMillis}}<span class="text-xs font-semibold text-red-700" data-away-since="{{.}}"></span>{{end}}{{with .Seen}}<span class="text-xs muted">terakhir {{.}}</span>{{end}}</span>{{end}}
 </span>
 <span class="proctor-state is-{{.State}}" aria-hidden="true"></span>
 <span class="proctor-new badge badge-warning" hidden>Baru</span>

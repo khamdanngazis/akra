@@ -321,6 +321,9 @@ type saveRequest struct {
 	// RTT: waktu pulang-pergi simpan sebelumnya menurut perangkat (ms),
 	// untuk indikator kesehatan di pusat kendali.
 	RTT int `json:"rtt"`
+	// Away: 0 = di halaman, > 0 = keluar halaman sejak (ms Unix, jam
+	// server); kosong untuk klien lama (T174).
+	Away *int64 `json:"away"`
 }
 
 type saveResponse struct {
@@ -382,7 +385,7 @@ func (h *ParticipantHandler) save(w http.ResponseWriter, r *http.Request) {
 		pos = *req.Pos
 	}
 	res, err := SaveAnswers(r.Context(), h.db, c.SchoolID, c.AttemptID, c.DeviceID,
-		SaveRequest{Changes: req.Changes, Events: req.Events, Pos: pos, MsgAfter: req.Msg}, now)
+		SaveRequest{Changes: req.Changes, Events: req.Events, Pos: pos, MsgAfter: req.Msg, Away: awayOf(req.Away)}, now)
 	defer func() {
 		SaveHealth.Record(c.SchoolID, time.Since(start), err != nil && !errors.Is(err, ErrAttemptClosed) && !errors.Is(err, ErrBadAnswer), req.RTT, now)
 	}()
@@ -592,4 +595,12 @@ func (h *ParticipantHandler) review(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
 	h.render.Render(w, r, http.StatusOK, "exam/participant_review", reviewView{Participant: p, Review: rv})
+}
+
+// awayOf mengubah field away permintaan simpan menjadi SaveRequest.Away.
+func awayOf(v *int64) int64 {
+	if v == nil || *v < 0 {
+		return -1
+	}
+	return *v
 }

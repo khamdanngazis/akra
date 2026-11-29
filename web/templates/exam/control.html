@@ -117,6 +117,7 @@
 <div class="control-stat"><strong>{{$l.Counts.Present}}/{{$l.Counts.Total}}</strong><span>Hadir</span></div>
 <div class="control-stat{{if $l.Counts.Offline}} is-yellow{{end}}"><strong>{{$l.Counts.Offline}}</strong><span>Offline</span></div>
 <div class="control-stat{{if $l.Counts.Attention}} is-yellow{{end}}"><strong>{{$l.Counts.Attention}}</strong><span>Perlu perhatian</span></div>
+<div class="control-stat{{if $l.Counts.Away}} is-yellow{{end}}"><strong>{{$l.Counts.Away}}</strong><span>Keluar halaman</span></div>
 </div>
 
 {{$h := $l.Health}}{{$v := $h.Verdict}}
@@ -144,6 +145,7 @@
 <div><dt>Hadir</dt><dd>{{.Present}}/{{.Total}}</dd></div>
 <div><dt>Offline</dt><dd>{{.Offline}}</dd></div>
 <div><dt>Perhatian</dt><dd>{{.Attention}}</dd></div>
+{{if .Away}}<div><dt>Keluar hal.</dt><dd class="text-red-700">{{.Away}}</dd></div>{{end}}
 <div><dt>Sisa</dt><dd>{{with .Remaining}}{{.}}{{else}}—{{end}}</dd></div>
 </dl>
 {{with .Problems}}<p class="control-problems mb-0">{{range .}}<span class="badge badge-danger">{{.}}</span>{{end}}</p>{{end}}

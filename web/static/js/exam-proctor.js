@@ -82,6 +82,7 @@
 
   // ---- Kejadian baru: id kejadian terakhir per peserta. ----
   var seen = {};
+  var seenAway = {}; // awal keluar halaman terakhir per peserta (T174)
   var fresh = {}; // peserta dengan kejadian baru yang belum dibuka
   function markEvents(first) {
     var any = false;
@@ -90,6 +91,10 @@
       var ev = parseInt(row.getAttribute("data-event"), 10) || 0;
       if (!first && ev > (seen[pid] || 0)) { fresh[pid] = true; any = true; }
       seen[pid] = Math.max(seen[pid] || 0, ev);
+      // Baru mulai keluar halaman (belum kembali): tandai dan getarkan.
+      var away = parseInt(row.getAttribute("data-away"), 10) || 0;
+      if (!first && away && away !== seenAway[pid]) { fresh[pid] = true; any = true; }
+      seenAway[pid] = away;
       var badge = row.querySelector(".proctor-new");
       if (badge) badge.hidden = !fresh[pid];
       row.classList.toggle("is-new", !!fresh[pid]);
@@ -97,11 +102,41 @@
     if (any && navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
 
-  // ---- Pembaruan tiap 10 detik. ----
+  // ---- Pembaruan: tiap 5 detik saat sesi berlangsung, 10 detik selain
+  // itu (T174). Tetap berjalan saat lembar aksi terbuka; lembar tidak
+  // ditutup, hanya keterangan statusnya diperbarui. ----
   var lastAt = Date.now();
   var inflight = false;
+  var serverOffset = 0; // jam server − jam perangkat, dari data-updated-at
+  function syncServer() {
+    var u = live.querySelector("[data-updated-at]");
+    var t = u && parseInt(u.getAttribute("data-updated-at"), 10);
+    if (t) serverOffset = t - Date.now();
+  }
+  function running() {
+    var p = live.querySelector("[data-phase]");
+    return p && p.getAttribute("data-phase") === "berlangsung";
+  }
+  // awayText menulis lama keluar halaman, mis. "sejak 2 menit lalu".
+  function awayText(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    if (s < 60) return "sejak " + s + " detik lalu";
+    var m = Math.floor(s / 60);
+    return "sejak " + m + " menit lalu";
+  }
+  function tickAway() {
+    var now = Date.now() + serverOffset;
+    live.querySelectorAll("[data-away-since]").forEach(function (el) {
+      el.textContent = awayText(now - (parseInt(el.getAttribute("data-away-since"), 10) || now));
+    });
+  }
+  function refreshSheet() {
+    if (!sheetOpen() || !sheetPid) return;
+    var row = live.querySelector('[data-row][data-pid="' + sheetPid + '"] [data-open]');
+    if (row) sheet.querySelector("[data-sheet-status]").textContent = row.getAttribute("data-status");
+  }
   function poll() {
-    if (inflight || sheetOpen()) return;
+    if (inflight) return;
     inflight = true;
     fetch(root.getAttribute("data-data-url"), { credentials: "same-origin", cache: "no-store", headers: { "Accept": "text/html" } })
       .then(function (r) {
@@ -114,6 +149,9 @@
         live.innerHTML = html;
         applyFilter();
         markEvents(false);
+        syncServer();
+        tickAway();
+        refreshSheet();
         window.scrollTo(0, scrollY);
         lastAt = Date.now();
         // Token berganti: muat ulang header token (jarang, tiap 15 menit).
@@ -122,7 +160,10 @@
       .catch(function () { /* indikator menunjukkan data lama */ })
       .then(function () { inflight = false; });
   }
-  setInterval(poll, 10000);
+  (function loop() {
+    setTimeout(function () { poll(); loop(); }, running() ? 5000 : 10000);
+  })();
+  setInterval(tickAway, 1000);
   setInterval(function () {
     var s = Math.round((Date.now() - lastAt) / 1000);
     updated.textContent = s < 3 ? "Diperbarui baru saja" : "Diperbarui " + s + " detik lalu";
@@ -131,14 +172,18 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") poll(); });
   markEvents(true);
   applyFilter();
+  syncServer();
+  tickAway();
 
   // ---- Lembar aksi per peserta. ----
   var sheet = root.querySelector("[data-sheet]");
+  var sheetPid = "";
   function sheetOpen() { return sheet && sheet.open; }
   function openSheet(btn) {
     if (!sheet) return;
     var row = btn.closest("[data-row]");
     var pid = row.getAttribute("data-pid");
+    sheetPid = pid;
     fresh[pid] = false;
     var badge = row.querySelector(".proctor-new");
     if (badge) badge.hidden = true;

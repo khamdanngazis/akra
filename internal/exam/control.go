@@ -52,6 +52,8 @@ type ControlSession struct {
 	Offline     int
 	Done        int
 	Attention   int
+	// Away: peserta yang sedang keluar halaman (T174).
+	Away int
 }
 
 // EndsAtEffective adalah akhir sesi termasuk waktu tambahan sesi.
@@ -101,6 +103,7 @@ type ControlUnit struct {
 	Offline     int
 	Done        int
 	Attention   int
+	Away        int // sedang keluar halaman (T174)
 	Paused      bool
 	Unsigned    int // sesi selesai yang berita acaranya belum ditandatangani
 	Color       string
@@ -133,7 +136,7 @@ func LoadControlSessions(ctx context.Context, q database.DBTX, schoolID, eventID
 			coalesce(r.name, x.label), coalesce(c.slot_id::text, ''), coalesce(x.shift, 1),
 			x.starts_at, x.ends_at, x.extra_minutes, x.paused_at, x.closed_at, x.proctor_seen_at, x.minutes_signed_at IS NOT NULL,
 			coalesce(pr.names, '{}'), coalesce(pr.ids, '{}'),
-			agg.total, agg.present, agg.working, agg.offline, agg.done, agg.attention
+			agg.total, agg.present, agg.working, agg.offline, agg.done, agg.attention, agg.away
 		FROM exam_sessions x
 		JOIN exams e ON e.id = x.exam_id
 		LEFT JOIN exam_event_cells c ON c.id = x.cell_id
@@ -147,11 +150,12 @@ func LoadControlSessions(ctx context.Context, q database.DBTX, schoolID, eventID
 				count(*) FILTER (WHERE t.live AND t.last_seen_at >= $5::timestamptz - $6::interval) AS working,
 				count(*) FILTER (WHERE t.live AND t.last_seen_at < $5::timestamptz - $6::interval) AS offline,
 				count(*) FILTER (WHERE t.id IS NOT NULL AND NOT t.live) AS done,
-				count(*) FILTER (WHERE t.live AND (t.locked_at IS NOT NULL OR t.leave_count >= $7
-				                                   OR t.last_seen_at < $5::timestamptz - $6::interval)) AS attention
+				count(*) FILTER (WHERE t.live AND (t.locked_at IS NOT NULL OR t.leave_count >= $7 OR t.away_since IS NOT NULL
+				                                   OR t.last_seen_at < $5::timestamptz - $6::interval)) AS attention,
+				count(*) FILTER (WHERE t.live AND t.away_since IS NOT NULL) AS away
 			FROM exam_session_participants p
 			LEFT JOIN LATERAL (
-				SELECT t.id, t.last_seen_at, t.locked_at, t.leave_count,
+				SELECT t.id, t.last_seen_at, t.locked_at, t.leave_count, t.away_since,
 					t.status = 'berjalan' AND (t.paused_at IS NOT NULL OR t.deadline_at > $5) AS live
 				FROM exam_attempts t WHERE t.participant_id = p.id ORDER BY t.attempt_no DESC LIMIT 1) t ON true
 			WHERE p.session_id = x.id) agg ON true
@@ -167,13 +171,14 @@ func LoadControlSessions(ctx context.Context, q database.DBTX, schoolID, eventID
 		var s ControlSession
 		var room, slot string
 		var shift int16
-		var total, present, working, offline, done, attention int64
+		var total, present, working, offline, done, attention, away int64
 		if err := rows.Scan(&s.ID, &s.ExamID, &s.ExamName, &s.Subject, &s.Grade, &room, &s.Room, &slot, &shift,
 			&s.StartsAt, &s.EndsAt, &s.Extra, &s.PausedAt, &s.ClosedAt, &s.ProctorSeen, &s.Signed, &s.Proctors, &s.ProctorIDs,
-			&total, &present, &working, &offline, &done, &attention); err != nil {
+			&total, &present, &working, &offline, &done, &attention, &away); err != nil {
 			return nil, fmt.Errorf("exam: scan control session: %w", err)
 		}
 		s.Total, s.Present, s.Working, s.Offline, s.Done, s.Attention = int(total), int(present), int(working), int(offline), int(done), int(attention)
+		s.Away = int(away)
 		s.UnitKey = unitKeyOf(room, slot, int(shift))
 		out = append(out, s)
 	}
@@ -245,6 +250,7 @@ func finishUnit(u *ControlUnit, now time.Time) {
 		u.Offline += s.Offline
 		u.Done += s.Done
 		u.Attention += s.Attention
+		u.Away += s.Away
 		ph := s.Phase(now)
 		phases[ph] = true
 		if ph == "berlangsung" {
@@ -309,6 +315,7 @@ type ControlCounts struct {
 	Rooms, Red, Yellow, Running            int
 	Total, Present, Working, Offline, Done int
 	Attention                              int
+	Away                                   int // sedang keluar halaman (T174)
 }
 
 // CountUnits meringkas kartu.
@@ -331,6 +338,7 @@ func CountUnits(us []ControlUnit) ControlCounts {
 		c.Offline += u.Offline
 		c.Done += u.Done
 		c.Attention += u.Attention
+		c.Away += u.Away
 	}
 	return c
 }
