@@ -576,6 +576,13 @@ var Routes = []Route{
 		Requests: paths(func(o *School) []string { return []string{"/ujian/paket/" + o.ExamID + "/naskah?paket=A"} })},
 	{Method: "GET", Pattern: "/ujian/paket/{id}/kunci", Module: "exam", Kind: KindByID, Roles: examWriters,
 		Requests: paths(func(o *School) []string { return []string{"/ujian/paket/" + o.ExamID + "/kunci"} })},
+	// Coba sebagai siswa (T170): mode coba, tidak menyimpan apa pun.
+	{Method: "GET", Pattern: "/ujian/paket/{id}/coba", Module: "exam", Kind: KindByID, Roles: examWriters,
+		Requests: paths(func(o *School) []string { return []string{"/ujian/paket/" + o.ExamID + "/coba?paket=A"} })},
+	{Method: "POST", Pattern: "/ujian/paket/{id}/coba", Module: "exam", Kind: KindByID, Roles: examWriters,
+		Requests: post(func(o *School) string { return "/ujian/paket/" + o.ExamID + "/coba" }, func(*School) url.Values {
+			return url.Values{"paket": {"A"}, "jawaban": {"{}"}}
+		})},
 	// Susulan, remedial, pengayaan (T137).
 	{Method: "POST", Pattern: "/ujian/paket/{id}/susulan", Module: "exam", Kind: KindByID, Roles: examWriters,
 		Requests: post(func(o *School) string { return "/ujian/paket/" + o.ExamID + "/susulan" }, func(*School) url.Values {

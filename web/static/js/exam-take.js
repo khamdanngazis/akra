@@ -14,6 +14,10 @@
   var state = JSON.parse(document.getElementById("take-state").textContent);
   var attemptID = root.getAttribute("data-attempt");
   var saveURL = root.getAttribute("data-save-url");
+  // Mode coba sebagai siswa (T170): jawaban hanya di memori. Tanpa simpan
+  // ke server, IndexedDB, atau service worker; kumpul mengirim jawaban
+  // untuk dinilai tanpa disimpan.
+  var trial = root.hasAttribute("data-trial");
   var qs = Array.prototype.slice.call(root.querySelectorAll("[data-q]"));
   var cells = Array.prototype.slice.call(root.querySelectorAll("[data-goto]"));
   var stage = root.querySelector("[data-stage]");
@@ -54,6 +58,7 @@
       var done = false;
       function finish(d) { if (!done) { done = true; db = d; resolve(); } }
       setTimeout(function () { finish(null); }, 3000);
+      if (trial) { finish(null); return; }
       try {
         var r = window.indexedDB.open(name, 1);
         r.onupgradeneeded = function () {
@@ -378,6 +383,13 @@
   // (memastikan tersambung dan attempt masih terbuka sebelum kumpul).
   function flush(force) {
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (trial) {
+      pending = {};
+      events = [];
+      posDirty = false;
+      setStatus("ok", "Mode coba");
+      return Promise.resolve(true);
+    }
     if (inflight) return inflight.then(function () { return hasPending() || posDirty || force ? flush(force) : true; });
     if (!hasPending() && !posDirty && !force) return Promise.resolve(true);
     var batch = pending;
@@ -979,6 +991,7 @@
       submitting = true;
       var f = root.querySelector("[data-submit-form]");
       f.querySelector('[name="alasan"]').value = reason;
+      if (trial) f.querySelector('[name="jawaban"]').value = JSON.stringify(answers);
       f.submit();
     });
   }
@@ -1185,7 +1198,7 @@
   }
 
   // ---- Service worker: salinan halaman, aset, dan gambar soal. ----
-  if ("serviceWorker" in navigator && window.caches) {
+  if (!trial && "serviceWorker" in navigator && window.caches) {
     var controlled = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register("/u/sw.js", { scope: "/u/a/" }).then(function () {
       return navigator.serviceWorker.ready;

@@ -304,7 +304,8 @@
 <div class="menu-panel stack">
 <a class="menu-link" href="/ujian/paket/{{$id}}/hasil/analisis.xlsx{{with $q}}?{{.}}{{end}}">Unduh hasil (Excel)</a>
 <a class="menu-link" href="/ujian/paket/{{$id}}/hasil/cetak{{with $q}}?{{.}}{{end}}">Cetak analisis</a>
-{{if .CanWrite}}<a class="menu-link" href="/ujian/paket/{{$id}}/naskah">Naskah soal</a>
+{{if .CanWrite}}<a class="menu-link" href="/ujian/paket/{{$id}}/coba" target="_blank" rel="noopener">Coba sebagai siswa</a>
+<a class="menu-link" href="/ujian/paket/{{$id}}/naskah">Naskah soal</a>
 <a class="menu-link" href="/ujian/paket/{{$id}}/kunci">Kunci jawaban</a>
 <form method="post" action="/ujian/paket/{{$id}}/salin" class="stack">{{ csrfField }}
 <label class="text-sm" for="copy-name">Salin untuk kelas lain atau tahun depan</label>

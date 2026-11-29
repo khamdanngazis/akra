@@ -352,6 +352,7 @@
 <h2 data-tour-step="2" data-tour-title="Isi langkah ini" data-tour-text="Isi kolom lalu simpan untuk lanjut. Tanda ? di samping istilah (varian, KKTP, lokasi) membuka penjelasan singkat.">5. Cek kesiapan</h2>
 <p class="hint">Butir bertanda <strong>Wajib</strong> harus beres sebelum ujian dijadwalkan. Peringatan boleh dilewati.</p>
 {{template "exam_readiness" .Readiness}}
+{{if not .ReadOnly}}<p class="mb-0"><a class="btn btn-ghost btn-sm" href="/ujian/paket/{{.Exam.ID}}/coba" target="_blank" rel="noopener">Coba sebagai siswa</a> <span class="hint">Kerjakan ujian ini seperti siswa; jawaban tidak disimpan.</span></p>{{end}}
 {{if and (not .ReadOnly) .Exam.Editable}}
 <form method="post" action="/ujian/paket/{{.Exam.ID}}/jadwalkan" class="action-row">
 {{ csrfField }}

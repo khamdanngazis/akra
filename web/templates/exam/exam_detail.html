@@ -29,6 +29,7 @@
 {{else if eq .Tab "soal"}}
 <section class="card stack mt-4">
 {{if gt (len .Variants) 1}}<nav class="tabs" aria-label="Paket">{{range .Variants}}<a href="/ujian/paket/{{$.Exam.ID}}?tab=soal&amp;paket={{.Label}}"{{if eq .Label $.Variant.Label}} aria-current="page"{{end}}>Paket {{.Label}}</a>{{end}}</nav>{{end}}
+{{if and .CanWrite .Paper}}<p class="mb-0"><a class="btn btn-ghost btn-sm" href="/ujian/paket/{{.Exam.ID}}/coba{{with .Variant.Label}}?paket={{.}}{{end}}" target="_blank" rel="noopener">Coba sebagai siswa</a> <span class="hint">Kerjakan paket ini seperti siswa; jawaban tidak disimpan.</span></p>{{end}}
 <p class="hint">{{if .Exam.Locked}}Soal saat ujian dibekukan.{{else}}Hasil rakit saat ini; aturan acak dirakit ulang setiap isi ujian berubah. Urutan per peserta diacak saat mengerjakan bila diatur.{{end}}</p>
 {{if and .CanWrite .Running}}
 <form method="post" action="/ujian/paket/{{.Exam.ID}}/ralat" class="tile stack exam-fix" novalidate>{{ csrfField }}
